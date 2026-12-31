@@ -1,45 +1,61 @@
 # CodexMemoryBar
 
-在 Windows 版 ChatGPT 的 Codex 输入栏里，用两个开关管理本地会话记忆。适合经常在多个项目之间切换、需要按会话决定是否使用过往上下文的用户。
+[中文使用指南](使用说明.md) · [English guide](USAGE.md) · [三步游戏 / Three Steps Games](https://www.threestepsgames.com/) · [MITNC-1.1](LICENSE)
 
-- **新聊天**　左键点击“使用记忆”或“生成记忆”切换。右键读取原生面板的两项状态。
-- **已有聊天**　使用灰色开关显示本机历史状态。只能查看，点击不会向输入框写入命令。问号表示证据不足。
-- **系统托盘**　右键点击蓝灰色双开关图标，修改新聊天的两项默认值，或退出工具。
+在 Windows 版 ChatGPT 的 Codex 输入栏里，发出第一条消息前就能决定**这次聊天能否使用已有记忆，以及能否用来生成新记忆**。两项可以分开选。
 
-下图是两项均开启的已有聊天。滑块靠右表示开启，靠左表示关闭。
+Choose whether a new Codex chat can **use existing memories** and **contribute to future memories**. Set both switches in the Windows ChatGPT composer before sending your first message.
 
-![已有聊天的灰色只读开关](docs/read-only.png)
+<img src="docs/new-chat.png" width="280" alt="使用记忆开启，生成记忆关闭 · Use memories on, generate memories off">
 
-## 构建与运行
+## 快速开始
 
-适用于 Windows x64，需要 .NET Framework 4.8、.NET SDK 和 Windows SDK 的 .NET Framework 4.8 Tools。构建脚本使用本机 Roslyn 和 TlbImp，无需从网络获取第三方库。建议将仓库放在自己的用户可写、其他用户不能修改的目录。
+1. 打开微软商店版 ChatGPT，进入 Codex，在新聊天里确认 `/memories` 可用。
+2. 将 `MemoryBar.exe` 放到固定目录，双击一次。首次运行默认开启「随 ChatGPT 启动」。只有源码时，按下方的构建步骤生成程序。
+3. **只改这一次**，点击输入栏里的开关。右键点击任一开关可核对两项原生设置。已有聊天以灰色显示，只能查看。
+4. **修改以后新聊天的默认值**，点击 Windows 托盘里的双开关图标。第三项可以随时关闭跟随启动。
 
-在仓库目录打开 PowerShell，先启动 ChatGPT 桌面客户端并切到 Codex 模式，再执行以下命令。
+## Quick start
+
+1. Open Codex in the Microsoft Store version of ChatGPT. Check that `/memories` is available in a new chat.
+2. Keep `MemoryBar.exe` in a permanent folder and run it once. **Start with ChatGPT** is on by default. If you have the source code, build the executable using the commands below.
+3. **For this chat**, click a switch in the composer. Right-click either switch to check both native settings. Existing chats show read-only gray switches.
+4. **For future chats**, click the two-switch icon in the Windows system tray. The third switch controls automatic startup.
+
+<p>
+  <img src="docs/tray-zh-CN.png" width="284" alt="浅色中文托盘菜单，含两个记忆默认值和随 ChatGPT 启动">
+  <img src="docs/tray-en.png" width="348" alt="English tray menu in dark mode with two memory defaults and Start with ChatGPT">
+</p>
+
+托盘菜单支持 66 个语言和地区选项。输入栏开关目前显示中文，原生面板识别支持中文和英文。
+
+The tray supports 66 locales. Composer labels are currently in Chinese. MemoryBar recognizes the native panel in Chinese and English.
+
+## 从源码构建 / Build from source
+
+Windows x64 · .NET Framework 4.8 · .NET SDK · Windows SDK with .NET Framework 4.8 Tools
+
+在仓库根目录打开 PowerShell。重新构建前请先从托盘退出旧版本。
+
+Open PowerShell in the repository root. Quit any running copy from the tray before rebuilding.
 
 ```powershell
 ./build.ps1
 ./MemoryBar.exe
 ```
 
-在 Codex 的个性化设置中启用本地记忆。原生 `/memories` 命令应当可用。若要自动跟随本机客户端启动，可执行以下命令。
+首次运行会创建当前用户的 Windows 计划任务 `CodexMemoryBar`。迁移或卸载前请看[跟随启动与卸载](使用说明.md#跟随启动与卸载)。
 
-```powershell
-./FollowGPT.ps1 Install
-./FollowGPT.ps1 Status
-```
+The first run creates a per-user Windows scheduled task named `CodexMemoryBar`. See [Startup and removal](USAGE.md#startup-and-removal) before moving or uninstalling the app.
 
-这会为当前用户创建名为 `CodexMemoryBar` 的 Windows 计划任务，订阅 ChatGPT 应用包的激活事件。任务不要求保存密码。关闭最后一个窗口后，GPT 可能仍在托盘运行。所有匹配的客户端进程都退出后，工具约十秒内自动退出。
+## 三步游戏 / Three Steps Games
 
-移动目录或删除程序前，用原目录下的脚本取消任务，然后从托盘退出工具。
+我在几个独立游戏项目之间切换时做了这个小工具。想看看这些项目，欢迎来 [三步游戏官网](https://www.threestepsgames.com/) 逛逛。
 
-```powershell
-./FollowGPT.ps1 Remove
-```
+I built MemoryBar while switching between indie game projects. Visit [Three Steps Games](https://www.threestepsgames.com/?lang=en) to see what I’m making.
 
-## 实现与限制
+## 许可 / License
 
-工具用独立透明窗口跟随输入栏，通过 Windows UI Automation 操作原生面板。它不会修改客户端安装包。新聊天切换时可能短暂看到命令和弹窗。已有聊天只读本机数据。工具本身不联网，不使用剪贴板，也不保存输入内容。
+本项目采用源码可见许可 [MIT + No Capture 1.1](LICENSE)，授权范围和再分发条件见许可全文。
 
-现有实现针对 Windows 商店版本的 ChatGPT 桌面客户端。客户端更新后，界面结构、应用包标识或本地记录格式可能发生变化。已在简体中文界面的 26.1218.14179.0 版本上验证。其他版本、远程会话和多显示器缩放组合未全面测试。
-
-[查看操作说明、历史状态来源和验证方法](使用说明.md)
+This project uses the source-available [MIT + No Capture 1.1 license](LICENSE). Read the full terms for exclusions and redistribution requirements.

@@ -1,0 +1,109 @@
+# CodexMemoryBar user guide
+
+[Repository home](README.md) · [中文使用指南](使用说明.md) · [Three Steps Games](https://www.threestepsgames.com/?lang=en)
+
+**Use the composer for one chat.** Use the Windows system tray to change the defaults for future chats.
+
+## First run
+
+1. On Windows x64, open Codex in the Microsoft Store version of ChatGPT. Enable local memory in the personalization settings. In a blank new chat, check that `/memories` opens the native panel, then close it.
+2. Put `MemoryBar.exe` in a permanent folder you can write to and double-click it once. If you have the source code, follow the [build instructions](README.md) first. The app requires .NET Framework 4.8.
+3. Bring Codex to the foreground and open a new chat. Look for two switches between the permissions button and the model picker. **Start with ChatGPT** is enabled on first run. No separate installation script is needed.
+
+## Choose settings for a new chat
+
+<img src="docs/new-chat.png" width="280" alt="The first switch, Use memories, is on. The second switch, Generate memories, is off.">
+
+In this example, Codex can use what it already knows about your project. This brainstorming session won’t be a source for new memories.
+
+| What you want to do | Use memories · 使用记忆 | Generate memories · 生成记忆 |
+| --- | --- | --- |
+| Continue a project and allow new memories | On | On |
+| Use existing preferences for a one-off discussion | On | Off |
+| Start a fresh project and let Codex remember decisions later | Off | On |
+| Ask an unrelated question with both options disabled | Off | Off |
+
+**Use memories** lets the chat load existing memories. **Generate memories** lets the client consider this chat when creating memories later. The client decides whether to create any. Turning off a switch leaves existing memories and chat history intact.
+
+- **Left-click** a switch before sending the first message. A dot on the right means on. A dot on the left means off.
+- **Right-click** either switch to check both settings against the native panel. The initial display uses local defaults until the panel confirms the values.
+- You may briefly see `/memories` and the native panel. MemoryBar uses Tab to complete the command, checks the switches, and closes the panel. It never presses Enter to send a message. Wait for the switches to update before typing.
+
+Set the switches before adding long text, attachments, or rich content. For short drafts, the tool checks the text in memory and moves the caret to the end. Changing windows, typing during the operation, or using an input method mid-composition can interrupt it. Check the end of the draft for a leftover `/memories` command before sending.
+
+## Read an existing chat
+
+| Composer example | How to read it |
+| --- | --- |
+| <img src="docs/read-only.png" width="250" alt="Two gray switches with both dots on the right"> | Both settings are on. Gray indicates read-only controls. The position of the dot gives the state. |
+| <img src="docs/history-unknown.png" width="250" alt="The first switch has a question mark. The second is off."> | MemoryBar cannot confirm whether memories were loaded at the start. Generating memories is off. |
+
+Hover over a switch to see the source of its state. Clicking in an existing chat never types a command or changes a setting. **A question mark means unknown.** If chat titles are duplicated or local records are missing, MemoryBar leaves the state unknown instead of substituting today’s defaults.
+
+## Set defaults for future chats
+
+Click the <img src="docs/tray-icon.png" width="20" alt="blue and gray two-switch tray icon"> icon in the Windows notification area. If you can’t see it, expand **Show hidden icons** first.
+
+<img src="docs/tray-en.png" width="382" alt="The dark tray menu with Use memories by default on, Generate memories by default off, and Start with ChatGPT on">
+
+- The first two switches set defaults for future chats. Existing chats keep their settings. A choice already made in the current new chat takes priority.
+- Click anywhere on a row or drag the dot right to enable and left to disable. The menu stays open for more changes. Use ↑ and ↓ to select a row, ← to turn it off, and → to turn it on. Press Esc or click outside to close.
+- Reopen the menu to pick up the Codex theme, accent color, interface font size, and reduced motion preference. Light, dark, and system modes are supported. The system theme is used when appearance data is unavailable. Custom colors may vary.
+- The tray supports 66 locales. Reopen the menu after changing the Codex display language. Automatic mode uses the Windows display language, with English as the fallback. Composer labels are currently in Chinese. MemoryBar recognizes the native panel in Chinese and English.
+
+## Startup and removal
+
+On first run, MemoryBar creates a Windows scheduled task named `CodexMemoryBar`. It runs with normal privileges in your signed-in session when Windows activates the ChatGPT app. It does not store a password or need a separate background watcher.
+
+| Action | Result |
+| --- | --- |
+| Turn off **Start with ChatGPT** | The task is disabled. The current instance keeps running. Opening MemoryBar manually later preserves the off setting. |
+| Turn it back on | If MemoryBar has exited, double-click `MemoryBar.exe` and turn on the third switch in the tray. |
+| Select **Quit MemoryBar** | Only the current instance closes. If startup is enabled, the next ChatGPT activation launches MemoryBar again. |
+| Exit ChatGPT completely | With the tray menu closed, MemoryBar exits in about ten seconds. Closing the last window may leave ChatGPT running in the tray. |
+
+You can run MemoryBar once even while ChatGPT is closed. It registers the task, then exits after about ten seconds with the menu closed. Windows starts it again on the next ChatGPT activation.
+
+**Before moving or uninstalling**, quit MemoryBar from the tray. In the original folder, open PowerShell. Use the first command to verify the executable path and the second to remove the task.
+
+```powershell
+./FollowGPT.ps1 Status
+./FollowGPT.ps1 Remove
+```
+
+If you only have the executable, open **Task Scheduler Library** in Windows, verify the action path, and delete the matching `CodexMemoryBar` task. Then move or delete the executable. Removing the task resets the startup preference. The next run behaves like a first run. Uninstalling leaves your Codex memory defaults in place.
+
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| No switches in the composer | Bring Codex to the foreground and widen the window. Labels shorten first, then the switches hide when there is too little room. Check the desktop version and display language. |
+| The memory panel can’t be found | Try `/memories` in a blank new chat. If an app update breaks detection, use the native panel directly. |
+| New defaults haven’t taken effect | Right-click a switch in a blank new chat. If the client still has cached values, save your work and fully restart ChatGPT. |
+| A setting failed to save | The switch returns to its previous position. Check file permissions, duplicate fields, or multiline strings. Retry after other programs finish writing. |
+| The startup switch is unavailable | Check Task Scheduler and `./FollowGPT.ps1 Status`. MemoryBar leaves a same-name task untouched if the path, user, or trigger doesn’t match. |
+
+<details>
+<summary>Local data, compatibility, and testing</summary>
+
+MemoryBar uses a transparent overlay and Windows UI Automation to operate the native panel. It leaves the app package intact, makes no network requests, does not use the clipboard, and does not save drafts. The following paths are relative to `CODEX_HOME`, which defaults to `%USERPROFILE%\.codex`.
+
+| Local data | How MemoryBar uses it |
+| --- | --- |
+| `config.toml` | Reads `desktop.localeOverride` and the memory defaults. Changing either of the first two tray switches writes the corresponding `memories.use_memories` or `memories.generate_memories` value after checking for concurrent edits. |
+| `.codex-global-state.sqlite` | Reads the current account’s appearance snapshot and accent colors. |
+| `state_5.sqlite` and `sessions` | Matches a unique chat title, reads `threads.memory_mode` for the generation setting, and checks the opening session metadata for memory injection. A missing marker cannot establish that a switch was off. |
+
+The startup task listens for event 201 in `Microsoft-Windows-AppModel-Runtime/Admin` for `OpenAI.Codex_2p2nqsd0c76g0!App`. The client was tested with the Simplified Chinese UI in version 26.1218.14179.0. Updates may change the UI, app identity, or local data formats. Remote desktops and mixed-DPI monitors have limited test coverage.
+
+- Run `./build.ps1 -Test`, then `./build/Tests.exe` to check layout, configuration, history, and exit decisions. Add `--startup` to create a uniquely named temporary task, test first run, opt-out persistence and re-enabling, then remove the task.
+- Run `./build.ps1 -TrayTest`, then `./build/TrayTests.exe` to test appearance and localization. Add `--live` to test clicks, dragging, save failures, and dismissal in a test window. This moves the pointer briefly. Leave the mouse idle while it runs.
+- Run `./build.ps1 -Probe` to build the desktop probe. Keep the target window in the foreground when the probe runs. `./build/Probe.exe history` reads an existing chat. Use other modes only in a blank test chat. Run the probe without arguments to check both settings. Use `cycle` to visit four combinations and attempt to restore them, or `draft` to test a short text draft.
+
+</details>
+
+## Visit Three Steps Games
+
+Three Steps Games is a one-person indie studio. If you like puzzles, take a look at *Recursive Cocoon* or explore *Eclipse Observatory* on the [Three Steps Games website](https://www.threestepsgames.com/?lang=en).
+
+[Read the MITNC-1.1 license](LICENSE)

@@ -11,7 +11,39 @@ static class Tests
         if(!ok) throw new Exception(name);
         count++;
     }
-    public static void Main() {
+    // Opt-in only. Use an independent, uniquely named task with the installed executable.
+    static void StartupTest(){
+        string exe=Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"..","MemoryBar.exe"));
+        Check(File.Exists(exe),"build MemoryBar first");
+        string name="CodexMemoryBar-Test-"+Guid.NewGuid().ToString("N");
+        var service=new Scheduler.TaskScheduler();
+        service.Connect();
+        var folder=service.GetFolder(@"\");
+        var first=new FollowStartup(name,exe);
+        Check(!first.Enabled,"no previous task");
+        try{
+            Check(first.EnsureFirstRun() && first.Enabled,"first launch enables");
+            Check(!new FollowStartup(name,exe).EnsureFirstRun(),"already installed");
+            Check(first.Set(false) && !first.Enabled,"disabled");
+            var second=new FollowStartup(name,exe);
+            Check(!second.EnsureFirstRun() && !second.Enabled,"manual launch preserves opt-out");
+            bool refused=false;
+            try{new FollowStartup(name).Set(true);}catch(InvalidOperationException){refused=true;}
+            Check(refused && !second.Enabled,"reject another executable");
+            Check(second.Set(true) && new FollowStartup(name,exe).Enabled,"re-enable");
+            Console.WriteLine("First launch, repeated launch, opt-out, conflict protection and re-enable passed.");
+        }finally{
+            try{
+                var task=folder.GetTask(name);
+                if(task.Definition.Actions.Count==1 && task.Definition.Actions[1] is Scheduler.IExecAction a &&
+                   a.Path==exe)folder.DeleteTask(name,0);
+            } catch(Exception e) when(e.HResult==unchecked((int)0x80070002)){}
+        }
+        Check(!first.Enabled,"temporary task removed");
+    }
+    [STAThread]
+    public static void Main(string[] args) {
+        if(args.Contains("--startup"))StartupTest();
         var body=new Rectangle(1563,1917,1105,147);
         var controls=new[]{new Rectangle(1575,2010,43,42),new Rectangle(1617,2010,105,42),
             new Rectangle(2360,2010,188,42),new Rectangle(2559,2010,43,42),new Rectangle(2613,2010,43,42)};

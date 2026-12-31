@@ -115,46 +115,52 @@ internal sealed class Bar : IDisposable
             return IntPtr.Zero;
         });
         icon=TrayIcon();
-        var menu=new Forms.ContextMenuStrip();
-        var use=new Forms.ToolStripMenuItem("默认使用记忆");
-        var generate=new Forms.ToolStripMenuItem("默认生成记忆");
-        menu.Items.Add(use);
-        menu.Items.Add(generate);
-        menu.Opening+=(s,e)=>{
-            try {
-                var defaults=Settings.Read();
-                use.Checked=defaults.Use;generate.Checked=defaults.Generate;
-                use.Enabled=generate.Enabled=true;
-            }catch(Exception) {
-                use.Enabled=generate.Enabled=false;
-                tray?.ShowBalloonTip(2500,"Codex 记忆开关","无法读取本机 config.toml，默认设置未改变。",Forms.ToolTipIcon.Warning);
-            }
+        var initialLanguage=TrayStrings.Read();
+        tray=new Forms.NotifyIcon{Icon=icon,Text=initialLanguage.Title,Visible=true};
+        try {
+            if(new FollowStartup().EnsureFirstRun())
+                tray.ShowBalloonTip(3000,initialLanguage.Title,"✓ "+initialLanguage.Label(2),Forms.ToolTipIcon.Info);
+        }catch(Exception){
+            tray.ShowBalloonTip(4000,initialLanguage.Title,initialLanguage.Label(2)+" · "+initialLanguage.SaveError,Forms.ToolTipIcon.Warning);
+        }
+        DateTime nextRefresh=DateTime.MinValue;
+        tray.MouseMove+=(s,e)=>{
+            if(DateTime.UtcNow<nextRefresh)return;
+            nextRefresh=DateTime.UtcNow.AddSeconds(2);
+            tray.Text=TrayStrings.Read().Title;
         };
-        use.Click+=(s,e)=>SetDefault(0,!use.Checked);
-        generate.Click+=(s,e)=>SetDefault(1,!generate.Checked);
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("退出记忆开关",null,(s,e)=>Exit());
-        tray=new Forms.NotifyIcon{Icon=icon,Text="Codex 记忆开关",Visible=true,ContextMenuStrip=menu};
+        tray.MouseUp+=(s,e)=>{
+            if(e.Button!=Forms.MouseButtons.Right && e.Button!=Forms.MouseButtons.Left)return;
+            if(menu!=null){menu.Close();return;}
+            Pair? defaults=null;
+            try{defaults=Settings.Read();}catch(Exception){/* Keep exit available on configuration errors. */}
+            var language=TrayStrings.Read();
+            tray.Text=language.Title;
+            menu=new TrayMenu(TrayLook.Read(),language,defaults,FollowStartup.Read(),SetTrayOption,Exit);
+            menu.Closed+=(sender,args)=>{menu=null;wake.Set();};
+            menu.Popup();
+        };
         guard.Tick+=(s,e)=>{if (visible && displayedWindow!=Win.GetForegroundWindow())Hide();};
         guard.Start();
         var worker=new Thread(Watch){Name="Codex composer observer",IsBackground=true};
         worker.SetApartmentState(ApartmentState.MTA);
         worker.Start();
     }
-    void SetDefault(int index,bool value) {
+    volatile TrayMenu menu;
+    bool SetTrayOption(int index,bool value) {
         try{
+            if(index==2)return new FollowStartup().Set(value);
             Settings.Save(Settings.Config,index,value);
             Interlocked.Increment(ref configVersion);
             wake.Set();
-            tray.ShowBalloonTip(2400,"新聊天默认设置已保存","已有聊天不变。如果新聊天仍沿用旧值，请重启 GPT。",Forms.ToolTipIcon.Info);
-        } catch(Exception ex){
-            tray.ShowBalloonTip(3000,"未保存默认设置",ex is InvalidOperationException ? ex.Message : "请检查本机 config.toml 是否可写。",Forms.ToolTipIcon.Warning);
-        }
+            return true;
+        }catch(Exception){return false;}
     }
     void Exit(){running=false;wake.Set();dispatcher.BeginInvokeShutdown(DispatcherPriority.Background);}
     public void Dispose() {
         running=false;
         guard.Stop();
+        menu?.Close();
         tray.Visible=false;
         tray.Dispose();
         icon.Dispose();
@@ -259,7 +265,7 @@ internal sealed class Bar : IDisposable
             try {
                 if(clientCheck.ElapsedMilliseconds>=3500) {
                     clientCheck.Restart();
-                    missing=ClientMisses(missing,Win.ClientRunning());
+                    missing=ClientMisses(missing,menu!=null || Win.ClientRunning());
                     if(missing>=3) { OnUi(Exit);return; }
                 }
                 var hwnd=Win.GetForegroundWindow();

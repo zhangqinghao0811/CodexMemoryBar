@@ -1,4 +1,4 @@
-param([switch]$Probe, [switch]$Test)
+param([switch]$Probe, [switch]$Test, [switch]$TrayTest, [switch]$Candidate)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -7,15 +7,23 @@ try {
     if (!$sdk) { throw "Missing .NET SDK" }
     $compiler = Join-Path $sdk.FullName 'Roslyn\bincore\csc.dll'
     New-Item -ItemType Directory -Force -Path build | Out-Null
+    $tool = "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\TlbImp.exe"
     if (!(Test-Path 'build/UIAutomationClient.dll')) {
-        $tool = "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\x64\TlbImp.exe"
         & $tool "$env:SystemRoot/System32/UIAutomationCore.dll" /out:build/UIAutomationClient.dll /namespace:UIAutomationClient /silent
         if ($LASTEXITCODE) { throw "TlbImp failed" }
     }
-    $refs = @('mscorlib','System','System.Core','System.Drawing','System.Windows.Forms','WPF/WindowsBase','WPF/PresentationFramework','WPF/PresentationCore','System.Xaml') | ForEach-Object { "/r:$fw/$_.dll" }
-    $opts = @('/nologo','/noconfig','/nostdlib','/langversion:latest','/utf8output','/codepage:65001','/platform:x64','/optimize+','/link:build/UIAutomationClient.dll','Bridge.cs','Settings.cs','History.cs')
+    if (!(Test-Path 'build/Scheduler.dll')) {
+        & $tool "$env:SystemRoot/System32/taskschd.dll" /out:build/Scheduler.dll /namespace:Scheduler /silent
+        if ($LASTEXITCODE) { throw "Task Scheduler interop build failed" }
+    }
+    $refs = @('mscorlib','System','System.Core','System.Drawing','System.Windows.Forms','WPF/WindowsBase','WPF/PresentationFramework','WPF/PresentationCore','System.Xaml','System.Web.Extensions') | ForEach-Object { "/r:$fw/$_.dll" }
+    $opts = @('/nologo','/noconfig','/nostdlib','/langversion:latest','/utf8output','/codepage:65001','/platform:x64','/optimize+','/link:build/UIAutomationClient.dll','Bridge.cs','Settings.cs','History.cs','TrayLook.cs','TrayMenu.cs')
+    $opts += @('TrayStrings.cs','/resource:TrayStrings.txt,TrayStrings.txt')
+    $opts += @('FollowStartup.cs','/link:build/Scheduler.dll')
     if ($Probe) { $opts += @('/target:exe','/out:build/Probe.exe','Probe.cs') }
     elseif ($Test) { $opts += @('/target:exe','/out:build/Tests.exe','Tests.cs','/main:Tests','Bar.cs') }
+    elseif ($TrayTest) { $opts += @('/target:exe','/out:build/TrayTests.exe','TrayTests.cs') }
+    elseif ($Candidate) { $opts += @('/target:winexe','/out:build/MemoryBar.exe','Bar.cs') }
     else { $opts += @('/target:winexe','/out:MemoryBar.exe','Bar.cs') }
     & dotnet $compiler @refs @opts
     if ($LASTEXITCODE) { throw "Compilation failed" }
