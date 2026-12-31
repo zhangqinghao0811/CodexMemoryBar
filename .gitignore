@@ -1,0 +1,13 @@
+/build/
+*.exe
+*.dll
+*.pdb
+*.log
+*.tmp
+*.bak
+*.local
+.vs/
+.idea/
+*.sqlite*
+config.toml
+/输入栏实测.png
