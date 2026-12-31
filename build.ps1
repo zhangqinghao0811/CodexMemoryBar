@@ -23,8 +23,10 @@ try {
     if ($Probe) { $opts += @('/target:exe','/out:build/Probe.exe','Probe.cs') }
     elseif ($Test) { $opts += @('/target:exe','/out:build/Tests.exe','Tests.cs','/main:Tests','Bar.cs') }
     elseif ($TrayTest) { $opts += @('/target:exe','/out:build/TrayTests.exe','TrayTests.cs') }
-    elseif ($Candidate) { $opts += @('/target:winexe','/out:build/MemoryBar.exe','Bar.cs') }
-    else { $opts += @('/target:winexe','/out:MemoryBar.exe','Bar.cs') }
+    else {
+        $output = if ($Candidate) { 'build/MemoryBar.exe' } else { 'MemoryBar.exe' }
+        $opts += @('/target:winexe',"/out:$output",'Bar.cs','AssemblyInfo.cs','/resource:LICENSE,LICENSE')
+    }
     & dotnet $compiler @refs @opts
     if ($LASTEXITCODE) { throw "Compilation failed" }
 } finally { Pop-Location }

@@ -7,7 +7,7 @@
 ## First run
 
 1. On Windows x64, open Codex in the Microsoft Store version of ChatGPT. Enable local memory in the personalization settings. In a blank new chat, check that `/memories` opens the native panel, then close it.
-2. Put `MemoryBar.exe` in a permanent folder you can write to and double-click it once. If you have the source code, follow the [build instructions](README.md) first. The app requires .NET Framework 4.8.
+2. [Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe), save it in a permanent folder, and double-click it once. The app requires .NET Framework 4.8. To build it yourself, see the [build instructions](README.md).
 3. Bring Codex to the foreground and open a new chat. Look for two switches between the permissions button and the model picker. **Start with ChatGPT** is enabled on first run. No separate installation script is needed.
 
 ## Choose settings for a new chat
@@ -102,8 +102,8 @@ The startup task listens for event 201 in `Microsoft-Windows-AppModel-Runtime/Ad
 
 </details>
 
-## Visit Three Steps Games
+## Three Steps Games
 
-Three Steps Games is a one-person indie studio. If you like puzzles, take a look at *Recursive Cocoon* or explore *Eclipse Observatory* on the [Three Steps Games website](https://www.threestepsgames.com/?lang=en).
+**Making games with a twist.** Come visit [Three Steps Games](https://www.threestepsgames.com/?lang=en).
 
 [Read the MITNC-1.1 license](LICENSE)

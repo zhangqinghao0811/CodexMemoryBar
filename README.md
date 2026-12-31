@@ -1,5 +1,7 @@
 # CodexMemoryBar
 
+**[下载最新版 / Download MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe)** · Windows x64 · .NET Framework 4.8 · [发布说明 / Release notes](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest)
+
 [中文使用指南](使用说明.md) · [English guide](USAGE.md) · [三步游戏 / Three Steps Games](https://www.threestepsgames.com/) · [MITNC-1.1](LICENSE)
 
 在 Windows 版 ChatGPT 的 Codex 输入栏里，发出第一条消息前就能决定**这次聊天能否使用已有记忆，以及能否用来生成新记忆**。两项可以分开选。
@@ -11,14 +13,14 @@ Choose whether a new Codex chat can **use existing memories** and **contribute t
 ## 快速开始
 
 1. 打开微软商店版 ChatGPT，进入 Codex，在新聊天里确认 `/memories` 可用。
-2. 将 `MemoryBar.exe` 放到固定目录，双击一次。首次运行默认开启「随 ChatGPT 启动」。只有源码时，按下方的构建步骤生成程序。
+2. 将下载的 `MemoryBar.exe` 放到固定目录，双击一次即可使用。首次运行默认开启「随 ChatGPT 启动」。
 3. **只改这一次**，点击输入栏里的开关。右键点击任一开关可核对两项原生设置。已有聊天以灰色显示，只能查看。
 4. **修改以后新聊天的默认值**，点击 Windows 托盘里的双开关图标。第三项可以随时关闭跟随启动。
 
 ## Quick start
 
 1. Open Codex in the Microsoft Store version of ChatGPT. Check that `/memories` is available in a new chat.
-2. Keep `MemoryBar.exe` in a permanent folder and run it once. **Start with ChatGPT** is on by default. If you have the source code, build the executable using the commands below.
+2. Save `MemoryBar.exe` in a permanent folder and double-click it once. **Start with ChatGPT** is on by default.
 3. **For this chat**, click a switch in the composer. Right-click either switch to check both native settings. Existing chats show read-only gray switches.
 4. **For future chats**, click the two-switch icon in the Windows system tray. The third switch controls automatic startup.
 
@@ -50,9 +52,9 @@ The first run creates a per-user Windows scheduled task named `CodexMemoryBar`. 
 
 ## 三步游戏 / Three Steps Games
 
-我在几个独立游戏项目之间切换时做了这个小工具。想看看这些项目，欢迎来 [三步游戏官网](https://www.threestepsgames.com/) 逛逛。
+**做些不一样的游戏。** 欢迎到[我的官网](https://www.threestepsgames.com/)看看。
 
-I built MemoryBar while switching between indie game projects. Visit [Three Steps Games](https://www.threestepsgames.com/?lang=en) to see what I’m making.
+**Making games with a twist.** Come visit [Three Steps Games](https://www.threestepsgames.com/?lang=en).
 
 ## 许可 / License
 
