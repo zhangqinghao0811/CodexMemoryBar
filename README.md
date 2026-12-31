@@ -14,14 +14,14 @@ Choose whether a new Codex chat can **use existing memories** and **contribute t
 
 1. 打开微软商店版 ChatGPT，进入 Codex，在新聊天里确认 `/memories` 可用。
 2. 将下载的 `MemoryBar.exe` 放到固定目录，双击一次即可使用。首次运行默认开启「随 ChatGPT 启动」。
-3. **只改这一次**，点击输入栏里的开关。右键点击任一开关可核对两项原生设置。已有聊天以灰色显示，只能查看。
+3. **只改这一次**，点击输入栏里的开关。右键点击任一开关可核对两项原生设置。已有聊天只能查看，浅蓝色表示开启，灰色表示关闭，问号表示未知。
 4. **修改以后新聊天的默认值**，点击 Windows 托盘里的双开关图标。第三项可以随时关闭跟随启动。
 
 ## Quick start
 
 1. Open Codex in the Microsoft Store version of ChatGPT. Check that `/memories` is available in a new chat.
 2. Save `MemoryBar.exe` in a permanent folder and double-click it once. **Start with ChatGPT** is on by default.
-3. **For this chat**, click a switch in the composer. Right-click either switch to check both native settings. Existing chats show read-only gray switches.
+3. **For this chat**, click a switch in the composer. Right-click either switch to check both native settings. In existing chats the switches are read-only. Light blue means on, gray means off, and a question mark means unknown.
 4. **For future chats**, click the two-switch icon in the Windows system tray. The third switch controls automatic startup.
 
 <p>

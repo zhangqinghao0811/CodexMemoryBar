@@ -27,7 +27,9 @@ In this example, Codex can use what it already knows about your project. This br
 
 - **Left-click** a switch before sending the first message. A dot on the right means on. A dot on the left means off.
 - **Right-click** either switch to check both settings against the native panel. The initial display uses local defaults until the panel confirms the values.
-- You may briefly see `/memories` and the native panel. MemoryBar uses Tab to complete the command, checks the switches, and closes the panel. It never presses Enter to send a message. Wait for the switches to update before typing.
+- **The window briefly holds still.** Wait for the switches to update before typing. Both left-click and right-click use the native `/memories` panel. MemoryBar completes the command with Tab, checks the switches, and closes the panel. It never presses Enter to send a message.
+
+To hide the command and panel, MemoryBar briefly holds one frame of the active ChatGPT window in memory. It releases the frame when the operation ends and never saves or uploads it. Switching windows, moving or resizing the window, or reaching the timeout removes the temporary frame. If the frame cannot be displayed, MemoryBar stops before typing the command. You can still use the native panel manually.
 
 Set the switches before adding long text, attachments, or rich content. For short drafts, the tool checks the text in memory and moves the caret to the end. Changing windows, typing during the operation, or using an input method mid-composition can interrupt it. Check the end of the draft for a leftover `/memories` command before sending.
 
@@ -35,10 +37,10 @@ Set the switches before adding long text, attachments, or rich content. For shor
 
 | Composer example | How to read it |
 | --- | --- |
-| <img src="docs/read-only.png" width="250" alt="Two gray switches with both dots on the right"> | Both settings are on. Gray indicates read-only controls. The position of the dot gives the state. |
+| <img src="docs/read-only.png" width="250" alt="Use memories is light blue and Generate memories is gray"> | Light blue with the dot on the right means on. Gray with the dot on the left means off. Here, Use memories is on and Generate memories is off. Both switches are read-only. |
 | <img src="docs/history-unknown.png" width="250" alt="The first switch has a question mark. The second is off."> | MemoryBar cannot confirm whether memories were loaded at the start. Generating memories is off. |
 
-Hover over a switch to see the source of its state. Clicking in an existing chat never types a command or changes a setting. **A question mark means unknown.** If chat titles are duplicated or local records are missing, MemoryBar leaves the state unknown instead of substituting today’s defaults.
+Hover over a switch to see the source of its state. Clicking in an existing chat never types a command or changes a setting. After the first message, MemoryBar checks the conversation ID against the visible title and retries if local records are still pending. **A question mark means unknown.** Each switch is checked independently. MemoryBar never substitutes today’s defaults.
 
 ## Set defaults for future chats
 
@@ -91,12 +93,15 @@ MemoryBar uses a transparent overlay and Windows UI Automation to operate the na
 | Local data | How MemoryBar uses it |
 | --- | --- |
 | `config.toml` | Reads `desktop.localeOverride` and the memory defaults. Changing either of the first two tray switches writes the corresponding `memories.use_memories` or `memories.generate_memories` value after checking for concurrent edits. |
-| `.codex-global-state.sqlite` | Reads the current account’s appearance snapshot and accent colors. |
-| `state_5.sqlite` and `sessions` | Matches a unique chat title, reads `threads.memory_mode` for the generation setting, and checks the opening session metadata for memory injection. A missing marker cannot establish that a switch was off. |
+| `.codex-global-state.sqlite` | Reads the current account’s appearance, accent colors, and most recently focused local conversation ID. |
+| `state_5.sqlite` | Checks the conversation ID against the visible title. If the ID cannot be verified, only a unique title is accepted. |
+| `logs_2.sqlite` | Reads only the two memory flags from recent `feedback_tags` records for the matching conversation ID. |
+| `threads.memory_mode` and `sessions` | If a flag is missing, checks the stored generation mode or the opening memory injection marker. A missing marker cannot establish that a switch was off. |
 
 The startup task listens for event 201 in `Microsoft-Windows-AppModel-Runtime/Admin` for `OpenAI.Codex_2p2nqsd0c76g0!App`. The client was tested with the Simplified Chinese UI in version 26.1218.14179.0. Updates may change the UI, app identity, or local data formats. Remote desktops and mixed-DPI monitors have limited test coverage.
 
 - Run `./build.ps1 -Test`, then `./build/Tests.exe` to check layout, configuration, history, and exit decisions. Add `--startup` to create a uniquely named temporary task, test first run, opt-out persistence and re-enabling, then remove the task.
+- Run `./build/Tests.exe --cover` to briefly show a test window and check frame stability and cleanup when raising, moving, deactivating, or timing out the window.
 - Run `./build.ps1 -TrayTest`, then `./build/TrayTests.exe` to test appearance and localization. Add `--live` to test clicks, dragging, save failures, and dismissal in a test window. This moves the pointer briefly. Leave the mouse idle while it runs.
 - Run `./build.ps1 -Probe` to build the desktop probe. Keep the target window in the foreground when the probe runs. `./build/Probe.exe history` reads an existing chat. Use other modes only in a blank test chat. Run the probe without arguments to check both settings. Use `cycle` to visit four combinations and attempt to restore them, or `draft` to test a short text draft.
 

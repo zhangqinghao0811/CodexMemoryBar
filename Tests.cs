@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Linq;
 using System.IO;
 using System.Text;
+using System.Runtime.InteropServices;
 
 static class Tests
 {
@@ -10,6 +11,63 @@ static class Tests
     static void Check(bool ok,string name) {
         if(!ok) throw new Exception(name);
         count++;
+    }
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_open_v2(byte[] path,out IntPtr db,int flags,IntPtr vfs);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_exec(IntPtr db,byte[] sql,IntPtr callback,IntPtr arg,IntPtr error);
+    [DllImport("winsqlite3.dll",CallingConvention=CallingConvention.Cdecl)]
+    static extern int sqlite3_close(IntPtr db);
+    static void HistoryTest(){
+        const string a="10000000-0000-0000-0000-000000000001",b="20000000-0000-0000-0000-000000000002";
+        const string c="30000000-0000-0000-0000-000000000003";
+        var home=Path.Combine(Path.GetTempPath(),"MemoryBar-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(home);
+        void Fixture(string filename,string sql){
+            string path=Path.Combine(home,filename);
+            int status=sqlite3_open_v2(Encoding.UTF8.GetBytes(path+"\0"),out var db,6,IntPtr.Zero);
+            try{
+                if(status!=0 || sqlite3_exec(db,Encoding.UTF8.GetBytes(sql+"\0"),IntPtr.Zero,IntPtr.Zero,IntPtr.Zero)!=0)
+                    throw new Exception("Could not create history fixture");
+            }finally{if(db!=IntPtr.Zero)sqlite3_close(db);}
+        }
+        try{
+            Fixture("state_5.sqlite","CREATE TABLE threads(id TEXT PRIMARY KEY,name TEXT,title TEXT,memory_mode TEXT,rollout_path TEXT);"+
+                $"INSERT INTO threads VALUES('{a}','同名','','enabled',NULL),('{b}','同名','','enabled',NULL),('{c}',NULL,'独立','disabled',NULL);");
+            Fixture(".codex-global-state.sqlite","CREATE TABLE settings(scope TEXT,key TEXT,value TEXT);"+
+                "INSERT INTO settings VALUES('global','electron-renderer-content-owner','\"owner\"'),"+
+                $"('electron-owner-atoms:other','desktop-last-route-v1','\"/local/{b}\"'),"+
+                $"('electron-owner-atoms:owner','desktop-last-route-v1','{{\"route\":\"/local/{a}\"}}');");
+            string route=History.ActiveRoute(home);
+            Check(route==a,"current owner only");
+            Check(History.Read("同名",null,home).ThreadId==null,"no guessing ambiguous title");
+            Check(History.Read("同名",c,home).ThreadId==null,"ignore unrelated route");
+            var unique=History.Read("独立",a,home);
+            Check(unique.ThreadId==c && unique.Use==null && unique.Generate==false,"stale route, unique title and state fallback");
+            Check(History.Read("同名",route,home).Use==null,"no log yet");
+            Fixture("logs_2.sqlite","CREATE TABLE logs(id INTEGER PRIMARY KEY,thread_id TEXT,ts INTEGER,ts_nanos INTEGER,target TEXT,feedback_log_body TEXT);"+
+                $"INSERT INTO logs VALUES(1,'{a}',1,0,'feedback_tags','prefix tags_json={{\"memories.use_memories\":\"false\",\"memories.generate_memories\":\"true\"}}'),"+
+                $"(2,'{b}',1,0,'feedback_tags','tags_json={{\"memories.use_memories\":true,\"memories.generate_memories\":false}}'),"+
+                $"(3,'{a}',2,0,'other','tags_json={{\"memories.use_memories\":true}}'),"+
+                $"(4,'{a}',3,0,'feedback_tags','tags_json={{\"memories.use_memories\":broken}}'),"+
+                $"(5,'{c}',3,0,'feedback_tags','tags_json={{\"memories.use_memories\":\"unavailable\"}}');");
+            var one=History.Read("同名",route,home);
+            var two=History.Read("同名",b,home);
+            Check(one.Logged && one.Use==false && one.Generate==true && one.ThreadId==a,"explicit off/on, delayed log");
+            Check(two.Logged && two.Use==true && two.Generate==false && two.ThreadId==b,"same title, other thread and opposite switches");
+            Check(History.Read("独立",c,home).Use==null,"invalid value is unknown");
+            Fixture("logs_2.sqlite",$"INSERT INTO logs VALUES(6,'{a}',4,0,'feedback_tags','tags_json={{\"memories.use_memories\":true}}');");
+            var conflict=History.Read("同名",a,home);
+            Check(conflict.Use==null && conflict.Generate==true,"conflict only affects the uncertain field");
+            Fixture(".codex-global-state.sqlite",$"UPDATE settings SET value='\"/local/{b}\"' WHERE scope='electron-owner-atoms:owner';");
+            Check(History.ActiveRoute(home)==b,"string route, same title changed identity");
+            Fixture(".codex-global-state.sqlite",$"UPDATE settings SET value='\"/local/{b}?hostId=other\"' WHERE scope='electron-owner-atoms:owner';");
+            Check(History.ActiveRoute(home)==null,"ignore non-local routes");
+        }finally{
+            foreach(string file in new[]{"logs_2.sqlite","state_5.sqlite",".codex-global-state.sqlite"})
+                File.Delete(Path.Combine(home,file));
+            Directory.Delete(home);
+        }
     }
     // Opt-in only. Use an independent, uniquely named task with the installed executable.
     static void StartupTest(){
@@ -43,6 +101,14 @@ static class Tests
     }
     [STAThread]
     public static void Main(string[] args) {
+        if(args.Contains("--cover")){
+            try{CoverTests.Run();}
+            catch(Exception error){
+                Console.Error.WriteLine(error.GetBaseException().Message);
+                Environment.ExitCode=1;
+                return;
+            }
+        }
         if(args.Contains("--startup"))StartupTest();
         var body=new Rectangle(1563,1917,1105,147);
         var controls=new[]{new Rectangle(1575,2010,43,42),new Rectangle(1617,2010,105,42),
@@ -93,6 +159,7 @@ static class Tests
         Check(History.Injected(new StringReader("{\"type\":\"turn_context\"}\n"+metadata))==null,"ignore later mentions");
         Check(History.Injected(new StringReader("{\"role\":\"user\"}\n"+metadata))==null,"ignore user mentions");
         Check(History.Injected(new StringReader(""))==null,"no evidence is unknown");
+        HistoryTest();
         int missed=Bar.ClientMisses(0,false);
         missed=Bar.ClientMisses(missed,false);
         Check(missed<3 && Bar.ClientMisses(missed,true)==0,"short restart");

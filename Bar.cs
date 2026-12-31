@@ -62,6 +62,7 @@ internal sealed class Bar : IDisposable
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
     readonly Dispatcher dispatcher=Dispatcher.CurrentDispatcher;
     readonly HwndSource source;
+    readonly IntPtr barHandle;
     readonly Viewbox view=new Viewbox{Stretch=Media.Stretch.Fill};
     readonly Forms.NotifyIcon tray;
     readonly AutoResetEvent wake=new AutoResetEvent(false);
@@ -107,6 +108,7 @@ internal sealed class Bar : IDisposable
             Width=2,Height=2,UsesPerPixelOpacity=true
         };
         source=new HwndSource(setup);
+        barHandle=source.Handle;
         source.SizeToContent=SizeToContent.Manual;
         source.RootVisual=view;
         source.AddHook((IntPtr h,int msg,IntPtr w,IntPtr l,ref bool handled)=>{
@@ -186,7 +188,7 @@ internal sealed class Bar : IDisposable
         var knob=new Border{Width=12,Height=12,Background=Media.Brushes.White,CornerRadius=new CornerRadius(7),
             HorizontalAlignment=on?HorizontalAlignment.Right:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(2)};
         var track=new Border{Width=27,Height=16,CornerRadius=new CornerRadius(8),Child=knob,
-            Background=ColorOf(locked?(on?(dark?"#898F98":"#959BA3"):(dark?"#44484F":"#DADDE1")):
+            Background=ColorOf(locked?(on?(dark?"#76B4F3":"#79B8F6"):(dark?"#44484F":"#DADDE1")):
                 on?(dark?"#419EFF":"#1684EE"):(dark?"#656B74":"#B9BEC7")),Margin=new Thickness(6,0,0,0)};
         if(!observed.HasValue)track.Child=new TextBlock{Text="?",FontSize=12,
             HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,
@@ -215,7 +217,8 @@ internal sealed class Bar : IDisposable
         if (hwnd!=Win.GetForegroundWindow() || busy){Hide();return;}
         loc.Dark=IsDark(loc.Box);
         bool redraw=!visible || position.Small!=loc.Small || position.Dark!=loc.Dark || !shown.Equals(state) || verified!=confirmed ||
-            (history==null)!=(old==null) || history?.ThreadId!=old?.ThreadId || history?.Use!=old?.Use || history?.Generate!=old?.Generate;
+            (history==null)!=(old==null) || history?.ThreadId!=old?.ThreadId || history?.Use!=old?.Use ||
+            history?.Generate!=old?.Generate || history?.UseInfo!=old?.UseInfo || history?.GenerateInfo!=old?.GenerateInfo;
         history=old;
         var moved=!visible || position.Box!=loc.Box;
         shown=state;
@@ -246,9 +249,10 @@ internal sealed class Bar : IDisposable
     void Watch() {
         Bridge b=null;
         E editor=null,header=null;
-        string id=null,title=null;
+        string id=null,title=null,route=null;
         History snapshot=null;
         var lastLookup=new System.Diagnostics.Stopwatch();
+        var threadAge=new System.Diagnostics.Stopwatch();
         var clientCheck=System.Diagnostics.Stopwatch.StartNew();
         int missing=0;
         Pair state=default;
@@ -278,7 +282,7 @@ internal sealed class Bar : IDisposable
                     if(editor==null || !isNew || id!=clickedEditor || hwnd!=displayedWindow || !b.IsNew(editor)){
                         OnUi(Hide);editor=null;continue;
                     }
-                    state=b.Change(editor,request,desired,out var next);
+                    state=b.Change(editor,request,desired,out var next,bar:barHandle);
                     editor=next;id=Bridge.Id(next);confirmed=true;
                     OnUi(()=>{busy=false;view.Opacity=1;});
                 }
@@ -323,9 +327,15 @@ internal sealed class Bar : IDisposable
                     if(header==null)header=b.Header();
                     if(header==null || header.CurrentIsOffscreen!=0){OnUi(Hide);editor=null;continue;}
                     var name=header.CurrentName;
-                    if(snapshot==null || name!=title || lastLookup.ElapsedMilliseconds>15000) {
-                        title=name;
-                        snapshot=History.Read(title);
+                    var currentRoute=History.ActiveRoute();
+                    bool changed=snapshot==null || name!=title || currentRoute!=route;
+                    if(changed)threadAge.Restart();
+                    // At first send the header, route, state and feedback records
+                    // arrive separately. Retry briefly, then reduce the read rate.
+                    int refresh=snapshot?.Logged!=true && threadAge.ElapsedMilliseconds<12000?900:15000;
+                    if(changed || lastLookup.ElapsedMilliseconds>=refresh) {
+                        title=name;route=currentRoute;
+                        snapshot=History.Read(title,route);
                         lastLookup.Restart();
                     }
                 }

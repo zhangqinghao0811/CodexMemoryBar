@@ -4,5 +4,5 @@ using System.Reflection;
 [assembly: AssemblyProduct("CodexMemoryBar")]
 [assembly: AssemblyCompany("Three Steps Games")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 zhangqinghao0811 (Three Steps Games)")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyInformationalVersion("1.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]

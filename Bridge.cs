@@ -155,9 +155,10 @@ internal sealed class Bridge
     static void Require(bool ok,string why="窗口或输入已变化，操作已停止") {
         if(!ok)throw new InvalidOperationException(why);
     }
-    T Await<T>(Func<T> fn,int milliseconds=1250) where T:class {
+    T Await<T>(Func<T> fn,int milliseconds=1250,QuietFrame frame=null) where T:class {
         var watch=Stopwatch.StartNew();
         do {
+            frame?.Check();
             if(!Foreground)return null;
             try { var value=fn();if (value!=null)return value; } catch(COMException){}
             Thread.Sleep(28);
@@ -221,38 +222,49 @@ internal sealed class Bridge
         Key(e,8,14);
         Require(Await(()=>Matches(Value(e).CurrentValue,prefix) ? e : null,500)!=null,Changed);
     }
-    public Pair Change(E original,int index,bool target,out E after,Action<string> trace=null) {
+    public Pair Change(E original,int index,bool target,out E after,Action<string> trace=null,IntPtr bar=default) {
         after=null;
         Require(index>=-1 && index<=1 && Foreground && Win.IsCodex(H) && original!=null && Ui.CompareElements(original,HomeEditor())!=0);
         Focus(original);
         string raw=Value(original).CurrentValue;
         var prefix=Empty(raw) ? "" : raw;
         Require(prefix.Length<=40000 && !prefix.Contains("\ufffc"),"请在输入长文或富文本前设置记忆");
+        // Refuse to type a command if we can't hold a frame of this client.
+        using var frame=QuietFrame.Show(H,bar);
+        trace?.Invoke("frame ready");
         if(prefix.Length>0) SelectEnd(original);
         var sep=prefix.Length>0 && !char.IsWhiteSpace(prefix[prefix.Length-1]) ? " " : "";
         string typed=sep+Command;
-        Require(original.CurrentHasKeyboardFocus!=0 && raw==Value(original).CurrentValue && !Win.Modified() && Foreground);
-        foreach(char ch in typed)Require(Win.PostMessage(H,0x102,(IntPtr)ch,(IntPtr)1));
+        Require(Ui.CompareElements(original,HomeEditor())!=0 && original.CurrentHasKeyboardFocus!=0 &&
+                raw==Value(original).CurrentValue && !Win.Modified() && Foreground);
         MemoryDialog d=null;
         Pair result=default;
+        int sent=0;
         try {
-            var opt=Await(()=>Choice(original),2200);
+            frame.Check();
+            foreach(char ch in typed){
+                Require(Win.PostMessage(H,0x102,(IntPtr)ch,(IntPtr)1));
+                sent++;
+            }
+            var opt=Await(()=>Choice(original),1800,frame);
             Require(opt!=null,"没有识别到新聊天的记忆菜单，未切换。请确认输入框已就绪。");
             var value=Value(original).CurrentValue;
             Require(Matches(value,prefix+typed),Changed);
             trace?.Invoke("command");
             // Tab completes only the single verified suggestion. Never press Enter.
+            frame.Check();
             Key(opt.CurrentHasKeyboardFocus!=0 ? opt : original,9,15);
-            d=Await(Dialog);
+            d=Await(Dialog,1250,frame);
             Require(d!=null,"未能打开原生记忆面板");
             Require(d.Use.CurrentIsEnabled!=0 && d.Generate.CurrentIsEnabled!=0 && Foreground,"当前聊天已开始，未调整");
             var before=d.Read();
             trace?.Invoke("dialog "+before);
             result=before;
             if(index>=0 && before[index]!=target) {
+                frame.Check();
                 Require(Foreground && !Win.Modified());
                 d.Toggle(index).Toggle();
-                Require(Await(()=>d.Read()[index]==target ? d:null,650)!=null,"原生开关未确认变化");
+                Require(Await(()=>d.Read()[index]==target ? d:null,650,frame)!=null,"原生开关未确认变化");
                 result=d.Read();
                 Require(result[1-index]==before[1-index],"请在记忆面板检查两个开关");
                 trace?.Invoke("toggled "+result);
@@ -270,9 +282,12 @@ internal sealed class Bridge
                     Require(Empty(raw)?Empty(final):final==raw,Changed);
                     trace?.Invoke("draft ok");
                 }
-            } else if (d==null && Foreground && original.CurrentHasKeyboardFocus!=0 && Matches(Value(original).CurrentValue,prefix+typed)) {
-                RemoveSuffix(original,prefix,typed);
+            } else if (d==null && sent>0 && Foreground && original.CurrentHasKeyboardFocus!=0 &&
+                    Ui.CompareElements(original,HomeEditor())!=0 && Matches(Value(original).CurrentValue,prefix+typed.Substring(0,sent))) {
+                RemoveSuffix(original,prefix,typed.Substring(0,sent));
             }
+            // The native closing animation can outlive the accessibility dialog.
+            if(sent>0 && frame.Active)frame.Settle();
         }
         Require(after!=null,"请核对记忆面板状态");
         return result;
