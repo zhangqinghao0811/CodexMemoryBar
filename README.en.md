@@ -6,7 +6,9 @@ Choose whether a new Codex chat can **use existing memories** and **contribute t
 
 **[Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe)** · [User guide](USAGE.md) · [Release notes](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest)
 
-<img src="docs/new-chat.png" width="280" alt="The first switch, Use memories, is on. The second switch, Generate memories, is off.">
+<img src="docs/new-chat-en.png" width="350" alt="Use memories is on and Generate memories is off.">
+
+*The illustration translates the two switch labels into English. The app currently shows them in Chinese.*
 
 ## Quick start
 
@@ -17,9 +19,12 @@ Requires Windows x64, .NET Framework 4.8 and the Microsoft Store version of Chat
 3. **For this chat**, click a switch in the composer. Right-click either switch to check both native settings. In existing chats the switches are read-only. Light blue means on, gray means off, and a question mark means unknown.
 4. **For future chats**, click the two-switch icon in the Windows system tray. The third switch controls automatic startup.
 
-<img src="docs/tray-en.png" width="348" alt="Dark tray menu with two memory defaults and Start with ChatGPT">
+<p>
+  <img src="docs/tray-en-light.png" width="348" alt="Light tray menu with Use memories by default on, Generate memories by default off, and Start with ChatGPT on">
+  <img src="docs/tray-en.png" width="348" alt="Dark tray menu with the same settings">
+</p>
 
-The tray supports 66 locales. Composer labels are currently in Chinese. MemoryBar recognizes the native panel in Chinese and English.
+The tray supports 66 locales. MemoryBar recognizes the native panel in Chinese and English.
 
 ## Build from source
 

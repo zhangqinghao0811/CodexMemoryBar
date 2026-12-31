@@ -14,7 +14,9 @@
 
 ## Choose settings for a new chat
 
-<img src="docs/new-chat.png" width="280" alt="The first switch, Use memories, is on. The second switch, Generate memories, is off.">
+<img src="docs/new-chat-en.png" width="350" alt="Use memories is on and Generate memories is off.">
+
+*The composer illustrations in this guide use English labels. The app currently shows these two labels in Chinese.*
 
 In this example, Codex can use what it already knows about your project. This brainstorming session won’t be a source for new memories.
 
@@ -39,8 +41,8 @@ Set the switches before adding long text, attachments, or rich content. For shor
 
 | Composer example | How to read it |
 | --- | --- |
-| <img src="docs/read-only.png" width="250" alt="Use memories is light blue and Generate memories is gray"> | Light blue with the dot on the right means on. Gray with the dot on the left means off. Here, Use memories is on and Generate memories is off. Both switches are read-only. |
-| <img src="docs/history-unknown.png" width="250" alt="The first switch has a question mark. The second is off."> | MemoryBar cannot confirm whether memories were loaded at the start. Generating memories is off. |
+| <img src="docs/read-only-en.png" width="328" alt="Use memories is light blue and Generate memories is gray."> | Light blue with the dot on the right means on. Gray with the dot on the left means off. Here, Use memories is on and Generate memories is off. Both switches are read-only. |
+| <img src="docs/history-unknown-en.png" width="328" alt="The first switch has a question mark. The second is off."> | MemoryBar cannot confirm whether memories were loaded at the start. Generating memories is off. |
 
 Hover over a switch to see the source of its state. Clicking in an existing chat never types a command or changes a setting. After the first message, MemoryBar checks the conversation ID against the visible title and retries if local records are still pending. **A question mark means unknown.** Each switch is checked independently. MemoryBar never substitutes today’s defaults.
 
@@ -48,12 +50,15 @@ Hover over a switch to see the source of its state. Clicking in an existing chat
 
 Click the <img src="docs/tray-icon.png" width="20" alt="blue and gray two-switch tray icon"> icon in the Windows notification area. If you can’t see it, expand **Show hidden icons** first.
 
-<img src="docs/tray-en.png" width="382" alt="The dark tray menu with Use memories by default on, Generate memories by default off, and Start with ChatGPT on">
+<p>
+  <img src="docs/tray-en-light.png" width="348" alt="Light tray menu with Use memories by default on, Generate memories by default off, and Start with ChatGPT on">
+  <img src="docs/tray-en.png" width="348" alt="Dark tray menu with the same settings">
+</p>
 
 - The first two switches set defaults for future chats. Existing chats keep their settings. A choice already made in the current new chat takes priority.
 - Click anywhere on a row or drag the dot right to enable and left to disable. The menu stays open for more changes. Use ↑ and ↓ to select a row, ← to turn it off, and → to turn it on. Press Esc or click outside to close.
 - Reopen the menu to pick up the Codex theme, accent color, interface font size, and reduced motion preference. Light, dark, and system modes are supported. The system theme is used when appearance data is unavailable. Custom colors may vary.
-- The tray supports 66 locales. Reopen the menu after changing the Codex display language. Automatic mode uses the Windows display language, with English as the fallback. Composer labels are currently in Chinese. MemoryBar recognizes the native panel in Chinese and English.
+- The tray supports 66 locales. Reopen the menu after changing the Codex display language. Automatic mode uses the Windows display language, with English as the fallback. MemoryBar recognizes the native panel in Chinese and English.
 
 ## Startup and removal
 
