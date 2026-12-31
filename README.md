@@ -50,11 +50,15 @@ Open PowerShell in the repository root. Quit any running copy from the tray befo
 
 The first run creates a per-user Windows scheduled task named `CodexMemoryBar`. See [Startup and removal](USAGE.md#startup-and-removal) before moving or uninstalling the app.
 
-## 三步游戏 / Three Steps Games
+## 作者的话 / A note from the developer
 
-**做些不一样的游戏。** 欢迎到[我的官网](https://www.threestepsgames.com/)看看。
+我是一名独立游戏开发者，经常在几个项目之间切换。有时我想接着上次的思路聊，有时又想从头开始。为了能在新聊天里随手开关记忆，我写了 CodexMemoryBar。希望这个小工具也能帮到你。
 
-**Making games with a twist.** Come visit [Three Steps Games](https://www.threestepsgames.com/?lang=en).
+我用「三步游戏」这个名字发布自己的作品。我的想法很简单，就是**做些不一样的游戏**。如果你也喜欢独立游戏，欢迎来[三步游戏官网](https://www.threestepsgames.com/)逛逛。谢谢你的支持！
+
+I’m an indie game developer, and I often switch between projects. Sometimes I want to pick up where I left off. Other times, I want a fresh start. I wrote CodexMemoryBar to make it easy to turn memory on or off when I start a new chat. I hope you find it useful, too.
+
+I release my games under the name Three Steps Games. I love **making games with a twist**. If you’re curious about what I’ve been working on, come have a look at the [Three Steps Games website](https://www.threestepsgames.com/?lang=en). Thanks for your support!
 
 ## 许可 / License
 

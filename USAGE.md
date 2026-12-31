@@ -107,8 +107,10 @@ The startup task listens for event 201 in `Microsoft-Windows-AppModel-Runtime/Ad
 
 </details>
 
-## Three Steps Games
+## A note from the developer
 
-**Making games with a twist.** Come visit [Three Steps Games](https://www.threestepsgames.com/?lang=en).
+I’m an indie game developer, and I often switch between projects. Sometimes I want to pick up where I left off. Other times, I want a fresh start. I wrote CodexMemoryBar to make it easy to turn memory on or off when I start a new chat. I hope you find it useful, too.
+
+I release my games under the name Three Steps Games. I love **making games with a twist**. If you’re curious about what I’ve been working on, come have a look at the [Three Steps Games website](https://www.threestepsgames.com/?lang=en). Thanks for your support!
 
 [Read the MITNC-1.1 license](LICENSE)
