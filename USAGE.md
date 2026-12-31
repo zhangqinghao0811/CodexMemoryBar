@@ -1,13 +1,15 @@
 # CodexMemoryBar user guide
 
-[Repository home](README.md) · [中文使用指南](使用说明.md) · [Three Steps Games](https://www.threestepsgames.com/?lang=en)
+[简体中文](使用说明.md) · **English**
+
+[Project overview](README.en.md) · [Three Steps Games](https://www.threestepsgames.com/?lang=en)
 
 **Use the composer for one chat.** Use the Windows system tray to change the defaults for future chats.
 
 ## First run
 
 1. On Windows x64, open Codex in the Microsoft Store version of ChatGPT. Enable local memory in the personalization settings. In a blank new chat, check that `/memories` opens the native panel, then close it.
-2. [Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe), save it in a permanent folder, and double-click it once. The app requires .NET Framework 4.8. To build it yourself, see the [build instructions](README.md).
+2. [Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe), save it in a permanent folder, and double-click it once. The app requires .NET Framework 4.8. To build it yourself, see the [build instructions](README.en.md#build-from-source).
 3. Bring Codex to the foreground and open a new chat. Look for two switches between the permissions button and the model picker. **Start with ChatGPT** is enabled on first run. No separate installation script is needed.
 
 ## Choose settings for a new chat
@@ -16,7 +18,7 @@
 
 In this example, Codex can use what it already knows about your project. This brainstorming session won’t be a source for new memories.
 
-| What you want to do | Use memories · 使用记忆 | Generate memories · 生成记忆 |
+| What you want to do | Use memories (left) | Generate memories (right) |
 | --- | --- | --- |
 | Continue a project and allow new memories | On | On |
 | Use existing preferences for a one-off discussion | On | Off |
