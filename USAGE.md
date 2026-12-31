@@ -9,7 +9,7 @@
 ## First run
 
 1. On Windows x64, open Codex in the Microsoft Store version of ChatGPT. Enable local memory in the personalization settings. In a blank new chat, check that `/memories` opens the native panel, then close it.
-2. [Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe), save it in a permanent folder, and double-click it once. The app requires .NET Framework 4.8. To build it yourself, see the [build instructions](README.en.md#build-from-source).
+2. [Download the latest MemoryBar.exe](https://github.com/zhangqinghao0811/CodexMemoryBar/releases/latest/download/MemoryBar.exe), save it in a permanent folder, and double-click it once. The app requires .NET Framework 4.8. Starting with v1.2.0, the download includes multilingual composer switches. No compilation is needed.
 3. Bring Codex to the foreground and open a new chat. Look for two switches between the permissions button and the model picker. **Start with ChatGPT** is enabled on first run. No separate installation script is needed.
 
 ## Choose settings for a new chat
@@ -18,7 +18,7 @@
 
 In this example, Codex can use what it already knows about your project. This brainstorming session won’t be a source for new memories.
 
-The composer and tray both follow the Codex display language and support the same 66 locales. After changing languages, bring Codex to the foreground. Switch labels and tooltips refresh automatically. Automatic mode uses the Windows display language, with English as the fallback. The v1.1.0 release has Chinese composer labels. [Build from the current source](README.en.md#build-from-source) for multilingual switches.
+The composer and tray both follow the Codex display language and support the same 66 locales. After changing languages, bring Codex to the foreground. Switch labels and tooltips refresh automatically. Automatic mode uses the Windows display language, with English as the fallback.
 
 | What you want to do | Use memories (left) | Generate memories (right) |
 | --- | --- | --- |

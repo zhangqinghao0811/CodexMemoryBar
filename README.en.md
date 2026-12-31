@@ -22,11 +22,11 @@ Requires Windows x64, .NET Framework 4.8 and the Microsoft Store version of Chat
   <img src="docs/tray-en.png" width="348" alt="Dark tray menu with the same settings">
 </p>
 
-The composer and tray follow the Codex display language and support the same 66 locales. Automatic mode uses the Windows display language. The v1.1.0 release has Chinese composer labels. Build from the current source for multilingual switches.
+Starting with v1.2.0, the downloadable `MemoryBar.exe` includes multilingual composer switches. No compilation is needed. The composer and tray follow the Codex display language and support the same 66 locales. Automatic mode uses the Windows display language.
 
 ## Build from source
 
-Install the .NET SDK and the Windows SDK with .NET Framework 4.8 Tools. Open PowerShell in the repository root. Quit any running copy from the tray before rebuilding.
+If you want to compile MemoryBar yourself, install the .NET SDK and the Windows SDK with .NET Framework 4.8 Tools. Quit any running copy from the tray, then open PowerShell in the repository root.
 
 ```powershell
 ./build.ps1

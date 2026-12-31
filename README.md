@@ -22,11 +22,11 @@
   <img src="docs/tray-zh-CN-dark.png" width="284" alt="深色托盘菜单，开关状态与浅色示例相同">
 </p>
 
-输入栏和托盘菜单都跟随 Codex 界面语言，支持相同的 66 个语言和地区选项。使用自动模式时跟随 Windows 显示语言。v1.1.0 的输入栏仍为中文，多语言输入栏可从当前源码构建。
+从 v1.2.0 起，下载的 `MemoryBar.exe` 已包含多语言输入栏，无需自行编译。输入栏和托盘菜单都跟随 Codex 界面语言，支持 66 个语言和地区选项。自动模式跟随 Windows 显示语言。
 
 ## 从源码构建
 
-需要安装 .NET SDK 和包含 .NET Framework 4.8 Tools 的 Windows SDK。在仓库根目录打开 PowerShell。重新构建前请先从托盘退出旧版本。
+如果想自行编译，请安装 .NET SDK 和包含 .NET Framework 4.8 Tools 的 Windows SDK。从托盘退出正在运行的旧版本，再在仓库根目录打开 PowerShell。
 
 ```powershell
 ./build.ps1
