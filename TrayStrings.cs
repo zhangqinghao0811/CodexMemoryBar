@@ -9,27 +9,44 @@ internal sealed class TrayStrings
 {
     static readonly Dictionary<string,TrayStrings> All=Load();
     public static IEnumerable<TrayStrings> Languages=>All.Values;
-    static Dictionary<string,TrayStrings> Load(){
-        var table=new Dictionary<string,TrayStrings>(StringComparer.OrdinalIgnoreCase);
-        using var stream=typeof(TrayStrings).Assembly.GetManifestResourceStream("TrayStrings.txt");
+    static Dictionary<string,string[]> ReadRows(string resource,int columns){
+        var table=new Dictionary<string,string[]>(StringComparer.OrdinalIgnoreCase);
+        using var stream=typeof(TrayStrings).Assembly.GetManifestResourceStream(resource);
         using var reader=new StreamReader(stream);
         string line;
         while((line=reader.ReadLine())!=null){
             if(string.IsNullOrWhiteSpace(line))continue;
             string[] fields=line.Split('|');
-            if(fields.Length!=8 || fields.Any(string.IsNullOrWhiteSpace))throw new FormatException("Incomplete tray translation");
-            table.Add(fields[0],new TrayStrings(fields));
+            if(fields.Length!=columns || fields.Any(string.IsNullOrWhiteSpace))throw new FormatException("Incomplete row in "+resource);
+            table.Add(fields[0],fields);
         }
         return table;
     }
+    static Dictionary<string,TrayStrings> Load(){
+        var tray=ReadRows("TrayStrings.txt",8);
+        var composer=ReadRows("ComposerStrings.txt",17);
+        var native=ReadRows("NativeNames.txt",9);
+        if(tray.Count!=composer.Count || tray.Count!=native.Count)
+            throw new FormatException("Language tables differ");
+        return tray.ToDictionary(row=>row.Key,row=>new TrayStrings(row.Value,composer[row.Key],native[row.Key]),
+            StringComparer.OrdinalIgnoreCase);
+    }
     readonly string[] fields;
-    TrayStrings(string[] row){fields=row;}
+    TrayStrings(string[] row,string[] composer,string[] native){
+        fields=row;
+        Native=new NativeNames(native);
+        Composer=new ComposerStrings(composer,Native);
+    }
+    internal NativeNames Native {get;}
+    internal ComposerStrings Composer {get;}
     public string Code=>fields[0];
     public string Title=>fields[1];
     public string Label(int row)=>fields[row+2];
     public string ReadError=>fields[6];
     public string SaveError=>fields[7];
     public bool Rtl=>Code=="ar" || Code=="fa" || Code=="ur";
+    internal string FontName=>Code=="zh-CN"?"Microsoft YaHei UI":
+        Code.StartsWith("zh-")?"Microsoft JhengHei UI":"Segoe UI Variable Text, Global User Interface";
     internal static TrayStrings Resolve(string code) {
         var tag=(code??"").Trim().Replace('_','-');
         if(All.TryGetValue(tag,out var language))return language;

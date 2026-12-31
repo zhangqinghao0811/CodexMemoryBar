@@ -8,8 +8,6 @@ Choose whether a new Codex chat can **use existing memories** and **contribute t
 
 <img src="docs/new-chat-en.png" width="350" alt="Use memories is on and Generate memories is off.">
 
-*The illustration translates the two switch labels into English. The app currently shows them in Chinese.*
-
 ## Quick start
 
 Requires Windows x64, .NET Framework 4.8 and the Microsoft Store version of ChatGPT.
@@ -24,7 +22,7 @@ Requires Windows x64, .NET Framework 4.8 and the Microsoft Store version of Chat
   <img src="docs/tray-en.png" width="348" alt="Dark tray menu with the same settings">
 </p>
 
-The tray supports 66 locales. MemoryBar recognizes the native panel in Chinese and English.
+The composer and tray follow the Codex display language and support the same 66 locales. Automatic mode uses the Windows display language. The v1.1.0 release has Chinese composer labels. Build from the current source for multilingual switches.
 
 ## Build from source
 

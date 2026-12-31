@@ -19,13 +19,14 @@ try {
     $refs = @('mscorlib','System','System.Core','System.Drawing','System.Windows.Forms','WPF/WindowsBase','WPF/PresentationFramework','WPF/PresentationCore','System.Xaml','System.Web.Extensions') | ForEach-Object { "/r:$fw/$_.dll" }
     $opts = @('/nologo','/noconfig','/nostdlib','/langversion:latest','/utf8output','/codepage:65001','/platform:x64','/optimize+','/link:build/UIAutomationClient.dll','Bridge.cs','Settings.cs','History.cs','TrayLook.cs','TrayMenu.cs')
     $opts += @('TrayStrings.cs','/resource:TrayStrings.txt,TrayStrings.txt')
+    $opts += @('ComposerStrings.cs','/resource:ComposerStrings.txt,ComposerStrings.txt','/resource:NativeNames.txt,NativeNames.txt')
     $opts += @('FollowStartup.cs','/link:build/Scheduler.dll','QuietFrame.cs')
     if ($Probe) { $opts += @('/target:exe','/out:build/Probe.exe','Probe.cs') }
-    elseif ($Test) { $opts += @('/target:exe','/out:build/Tests.exe','Tests.cs','CoverTests.cs','/main:Tests','Bar.cs') }
+    elseif ($Test) { $opts += @('/target:exe','/out:build/Tests.exe','Tests.cs','CoverTests.cs','ComposerTests.cs','/main:Tests','Bar.cs','ComposerLayout.cs') }
     elseif ($TrayTest) { $opts += @('/target:exe','/out:build/TrayTests.exe','TrayTests.cs') }
     else {
         $output = if ($Candidate) { 'build/MemoryBar.exe' } else { 'MemoryBar.exe' }
-        $opts += @('/target:winexe',"/out:$output",'Bar.cs','AssemblyInfo.cs','/resource:LICENSE,LICENSE')
+        $opts += @('/target:winexe',"/out:$output",'Bar.cs','ComposerLayout.cs','AssemblyInfo.cs','/resource:LICENSE,LICENSE')
     }
     & dotnet $compiler @refs @opts
     if ($LASTEXITCODE) { throw "Compilation failed" }

@@ -16,9 +16,9 @@
 
 <img src="docs/new-chat-en.png" width="350" alt="Use memories is on and Generate memories is off.">
 
-*The composer illustrations in this guide use English labels. The app currently shows these two labels in Chinese.*
-
 In this example, Codex can use what it already knows about your project. This brainstorming session won’t be a source for new memories.
+
+The composer and tray both follow the Codex display language and support the same 66 locales. After changing languages, bring Codex to the foreground. Switch labels and tooltips refresh automatically. Automatic mode uses the Windows display language, with English as the fallback. The v1.1.0 release has Chinese composer labels. [Build from the current source](README.en.md#build-from-source) for multilingual switches.
 
 | What you want to do | Use memories (left) | Generate memories (right) |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Click the <img src="docs/tray-icon.png" width="20" alt="blue and gray two-switch
 - The first two switches set defaults for future chats. Existing chats keep their settings. A choice already made in the current new chat takes priority.
 - Click anywhere on a row or drag the dot right to enable and left to disable. The menu stays open for more changes. Use ↑ and ↓ to select a row, ← to turn it off, and → to turn it on. Press Esc or click outside to close.
 - Reopen the menu to pick up the Codex theme, accent color, interface font size, and reduced motion preference. Light, dark, and system modes are supported. The system theme is used when appearance data is unavailable. Custom colors may vary.
-- The tray supports 66 locales. Reopen the menu after changing the Codex display language. Automatic mode uses the Windows display language, with English as the fallback. MemoryBar recognizes the native panel in Chinese and English.
+- Reopen the tray menu after changing the Codex display language.
 
 ## Startup and removal
 
@@ -86,7 +86,7 @@ If you only have the executable, open **Task Scheduler Library** in Windows, ver
 
 | Symptom | What to try |
 | --- | --- |
-| No switches in the composer | Bring Codex to the foreground and widen the window. Labels shorten first, then the switches hide when there is too little room. Check the desktop version and display language. |
+| The switches show icons or disappear | Bring Codex to the foreground and widen the window. Labels shorten first. If they still don’t fit, a book stands for Use memories and a pencil for Generate memories. Hover for the full name. The switches hide if even the icons won’t fit. |
 | The memory panel can’t be found | Try `/memories` in a blank new chat. If an app update breaks detection, use the native panel directly. |
 | New defaults haven’t taken effect | Right-click a switch in a blank new chat. If the client still has cached values, save your work and fully restart ChatGPT. |
 | A setting failed to save | The switch returns to its previous position. Check file permissions, duplicate fields, or multiline strings. Retry after other programs finish writing. |
@@ -107,7 +107,7 @@ MemoryBar uses a transparent overlay and Windows UI Automation to operate the na
 
 The startup task listens for event 201 in `Microsoft-Windows-AppModel-Runtime/Admin` for `OpenAI.Codex_2p2nqsd0c76g0!App`. The client was tested with the Simplified Chinese UI in version 26.1218.14179.0. Updates may change the UI, app identity, or local data formats. Remote desktops and mixed-DPI monitors have limited test coverage.
 
-- Run `./build.ps1 -Test`, then `./build/Tests.exe` to check layout, configuration, history, and exit decisions. Add `--startup` to create a uniquely named temporary task, test first run, opt-out persistence and re-enabling, then remove the task.
+- Run `./build.ps1 -Test`, then `./build/Tests.exe` to check composer layout, tooltips and native control names across 66 locales, plus configuration, history and exit decisions. Add `--startup` to create a uniquely named temporary task, test first run, opt-out persistence and re-enabling, then remove the task.
 - Run `./build/Tests.exe --cover` to briefly show a test window and check frame stability and cleanup when raising, moving, deactivating, or timing out the window.
 - Run `./build.ps1 -TrayTest`, then `./build/TrayTests.exe` to test appearance and localization. Add `--live` to test clicks, dragging, save failures, and dismissal in a test window. This moves the pointer briefly. Leave the mouse idle while it runs.
 - Run `./build.ps1 -Probe` to build the desktop probe. Keep the target window in the foreground when the probe runs. `./build/Probe.exe history` reads an existing chat. Use other modes only in a blank test chat. Run the probe without arguments to check both settings. Use `cycle` to visit four combinations and attempt to restore them, or `draft` to test a short text draft.

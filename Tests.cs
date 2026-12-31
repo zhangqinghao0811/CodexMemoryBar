@@ -113,15 +113,16 @@ static class Tests
         var body=new Rectangle(1563,1917,1105,147);
         var controls=new[]{new Rectangle(1575,2010,43,42),new Rectangle(1617,2010,105,42),
             new Rectangle(2360,2010,188,42),new Rectangle(2559,2010,43,42),new Rectangle(2613,2010,43,42)};
-        var fit=Location.Fit(body,controls);
+        var chinese=new ComposerLayout(TrayStrings.Resolve("zh-CN"));
+        var fit=Location.Fit(body,controls,chinese);
         Check(fit.Box==new Rectangle(1731,2010,309,42) && !fit.Small,"150% placement");
-        Check(Location.Fit(body,controls.Reverse().ToArray()).Box==fit.Box,"button order");
-        Check(Location.Fit(body,controls.Take(2).ToArray())==null,"missing model");
-        Check(Location.Fit(body,controls.Append(new Rectangle(1733,2005,630,40)).ToArray())==null,"busy row");
+        Check(Location.Fit(body,controls.Reverse().ToArray(),chinese).Box==fit.Box,"button order");
+        Check(Location.Fit(body,controls.Take(2).ToArray(),chinese)==null,"missing model");
+        Check(Location.Fit(body,controls.Append(new Rectangle(1733,2005,630,40)).ToArray(),chinese)==null,"busy row");
         for(int width=330;width<1400;width+=5){
             var row=new[]{new Rectangle(8,62,28,28),new Rectangle(36,62,70,28),new Rectangle(width-204,62,125,28),
                 new Rectangle(width-73,62,28,28),new Rectangle(width-36,62,28,28)};
-            var place=Location.Fit(new Rectangle(0,0,width,98),row);
+            var place=Location.Fit(new Rectangle(0,0,width,98),row,chinese);
             Check(place==null || !row.Any(button=>button.IntersectsWith(place.Box)),"overlap at "+width);
             if(width<468)Check(place==null,"hidden at "+width);
             if(width>=468 && width<528)Check(place?.Small==true,"compact at "+width);
@@ -160,6 +161,7 @@ static class Tests
         Check(History.Injected(new StringReader("{\"role\":\"user\"}\n"+metadata))==null,"ignore user mentions");
         Check(History.Injected(new StringReader(""))==null,"no evidence is unknown");
         HistoryTest();
+        ComposerTests.Run(Check);
         int missed=Bar.ClientMisses(0,false);
         missed=Bar.ClientMisses(missed,false);
         Check(missed<3 && Bar.ClientMisses(missed,true)==0,"short restart");

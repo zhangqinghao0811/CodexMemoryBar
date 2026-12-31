@@ -6,7 +6,6 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Input;
 using System.Windows.Threading;
 using UIAutomationClient;
 using E=UIAutomationClient.IUIAutomationElement;
@@ -18,8 +17,9 @@ using Rect=System.Drawing.Rectangle;
 internal sealed class Location
 {
     public Rect Box;
-    public bool Small,Dark;
-    public static Location Fit(Rect body,Rect[] buttons) {
+    public bool Small,Icons,Dark;
+    public ComposerLayout Layout;
+    public static Location Fit(Rect body,Rect[] buttons,ComposerLayout layout) {
         if(buttons.Length<3)return null;
         var row=buttons.Where(x=>x.Height>=18 && x.Width>=15 && x.Bottom>=body.Bottom-x.Height*.7)
                        .OrderBy(x=>x.X).ToArray();
@@ -30,22 +30,23 @@ internal sealed class Location
         var gap=gaps.OrderByDescending(x=>x.Width).First();
         double scale=first.Height/28.0;
         int padding=(int)Math.Round(6*scale);
-        bool small=gap.Width<Math.Round(218*scale);
-        int width=(int)Math.Round((small?146:206)*scale);
+        int Pixels(bool compact,bool icon)=>(int)Math.Round(layout.Width(compact,icon)*scale);
+        bool small=gap.Width<2*padding+Pixels(false,false);
+        bool icons=small && gap.Width<2*padding+Pixels(true,false);
+        int width=Pixels(small,icons);
         if(gap.Width<width+padding*2)return null;
         var rect=new Rect(gap.Left+padding,first.Top,width,first.Height);
         if(!body.Contains(rect) || buttons.Any(r=>rect.IntersectsWith(r)))return null;
-        return new Location{Box=rect,Small=small};
+        return new Location{Box=rect,Small=small,Icons=icons,Layout=layout};
     }
     static Rect Convert(tagRECT r) => Rect.FromLTRB(r.left,r.top,r.right,r.bottom);
-    public static Location Read(Bridge b,E editor) {
+    public static Location Read(Bridge b,E editor,ComposerLayout layout) {
         if(editor.CurrentControlType!=50004 || editor.CurrentIsOffscreen!=0 || editor.CurrentIsEnabled==0)return null;
         var body=b.Parent(editor);
         if(body==null || body.CurrentClassName?.Contains("ComposerLayoutBody")!=true)return null;
         var elements=b.Children(body).Where(x=>x.CurrentControlType==50000).ToArray();
-        if(!elements.Any(x=>x.CurrentName=="更改权限" || x.CurrentName=="Change permissions" ||
-                            x.CurrentName=="添加文件等内容" || x.CurrentName=="Add files and more"))return null;
-        var where=Fit(Convert(body.CurrentBoundingRectangle),elements.Select(x=>Convert(x.CurrentBoundingRectangle)).ToArray());
+        if(!elements.Any(x=>NativeNames.ComposerButton(x.CurrentName)))return null;
+        var where=Fit(Convert(body.CurrentBoundingRectangle),elements.Select(x=>Convert(x.CurrentBoundingRectangle)).ToArray(),layout);
         if(where==null || !Win.GetWindowRect(b.H,out var win) || !Convert(win).Contains(where.Box)) return null;
         return where;
     }
@@ -80,7 +81,6 @@ internal sealed class Bar : IDisposable
     History history;
     int configVersion;
     readonly Icon icon;
-    static Media.Brush ColorOf(string hex) => (Media.Brush)new Media.BrushConverter().ConvertFromString(hex);
     static bool IsDark(Rect rect) {
         var dc=GetDC(IntPtr.Zero);
         if(dc==IntPtr.Zero)return false;
@@ -103,7 +103,8 @@ internal sealed class Bar : IDisposable
         try{return (Icon)Icon.FromHandle(handle).Clone();} finally{DestroyIcon(handle);}
     }
     public Bar() {
-        var setup=new HwndSourceParameters("Codex 记忆开关"){
+        var initialLanguage=TrayStrings.Read();
+        var setup=new HwndSourceParameters(initialLanguage.Title){
             WindowStyle=unchecked((int)0x80000000),ExtendedWindowStyle=0x08000088,
             Width=2,Height=2,UsesPerPixelOpacity=true
         };
@@ -117,7 +118,6 @@ internal sealed class Bar : IDisposable
             return IntPtr.Zero;
         });
         icon=TrayIcon();
-        var initialLanguage=TrayStrings.Read();
         tray=new Forms.NotifyIcon{Icon=icon,Text=initialLanguage.Title,Visible=true};
         try {
             if(new FollowStartup().EnsureFirstRun())
@@ -177,46 +177,11 @@ internal sealed class Bar : IDisposable
         Interlocked.Exchange(ref click,index);
         wake.Set();
     }
-    Border Button(int index,bool dark,bool small) {
-        bool locked=history!=null;
-        bool? observed=locked ? (index==0?history.Use:history.Generate) : shown[index];
-        bool on=observed==true;
-        var title=index==0?"使用记忆":"生成记忆";
-        var label=new TextBlock{Text=small?title.Substring(0,2):title,
-            Foreground=ColorOf(locked?(dark?"#A8ACB1":"#868B91"):(dark?"#EBEDF0":"#373B42")), FontSize=12.7,
-            FontFamily=new Media.FontFamily("Microsoft YaHei UI"),VerticalAlignment=VerticalAlignment.Center};
-        var knob=new Border{Width=12,Height=12,Background=Media.Brushes.White,CornerRadius=new CornerRadius(7),
-            HorizontalAlignment=on?HorizontalAlignment.Right:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(2)};
-        var track=new Border{Width=27,Height=16,CornerRadius=new CornerRadius(8),Child=knob,
-            Background=ColorOf(locked?(on?(dark?"#76B4F3":"#79B8F6"):(dark?"#44484F":"#DADDE1")):
-                on?(dark?"#419EFF":"#1684EE"):(dark?"#656B74":"#B9BEC7")),Margin=new Thickness(6,0,0,0)};
-        if(!observed.HasValue)track.Child=new TextBlock{Text="?",FontSize=12,
-            HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,
-            Foreground=ColorOf(dark?"#F0F0F0":"#555D68")};
-        var stack=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Center};
-        stack.Children.Add(label);
-        stack.Children.Add(track);
-        var box=new Border{Child=stack,Height=28,Width=small?71:101,Background=Media.Brushes.Transparent,
-            Cursor=locked?Cursors.Arrow:Cursors.Hand,CornerRadius=new CornerRadius(8)};
-        string status=observed.HasValue?(on?"已开启":"已关闭"):"未知";
-        System.Windows.Automation.AutomationProperties.SetName(box,title+status+(locked?"，只读":""));
-        if(locked) {
-            box.ToolTip=title+" · "+status+"（只读）\n"+(index==0?history.UseInfo:history.GenerateInfo);
-            return box;
-        }
-        box.ToolTip=title+" · "+(on?"开":"关")+(verified?"":"（按本机默认值显示）")+"\n"+
-            (index==0?"让新聊天使用已有记忆":"允许以后从这次聊天生成记忆")+"\n右键核对原生开关";
-        ToolTipService.SetInitialShowDelay(box,650);
-        box.MouseEnter+=(s,e)=>box.Background=ColorOf(dark?"#18FFFFFF":"#0D000000");
-        box.MouseLeave+=(s,e)=>box.Background=Media.Brushes.Transparent;
-        box.MouseLeftButtonUp+=(s,e)=>Request(index);
-        box.MouseRightButtonUp+=(s,e)=>Request(-1);
-        return box;
-    }
     void Render(IntPtr hwnd,string id,Location loc,Pair state,bool confirmed,History old=null) {
         if (hwnd!=Win.GetForegroundWindow() || busy){Hide();return;}
         loc.Dark=IsDark(loc.Box);
-        bool redraw=!visible || position.Small!=loc.Small || position.Dark!=loc.Dark || !shown.Equals(state) || verified!=confirmed ||
+        bool redraw=!visible || position.Layout!=loc.Layout || position.Small!=loc.Small || position.Icons!=loc.Icons ||
+            position.Dark!=loc.Dark || !shown.Equals(state) || verified!=confirmed ||
             (history==null)!=(old==null) || history?.ThreadId!=old?.ThreadId || history?.Use!=old?.Use ||
             history?.Generate!=old?.Generate || history?.UseInfo!=old?.UseInfo || history?.GenerateInfo!=old?.GenerateInfo;
         history=old;
@@ -227,11 +192,7 @@ internal sealed class Bar : IDisposable
         verified=confirmed;
         position=loc;
         if(redraw) {
-            var strip=new StackPanel{Orientation=Orientation.Horizontal,Height=28};
-            strip.Children.Add(Button(0,loc.Dark,loc.Small));
-            strip.Children.Add(new Border{Width=4});
-            strip.Children.Add(Button(1,loc.Dark,loc.Small));
-            view.Child=strip;
+            view.Child=loc.Layout.Strip(loc.Small,loc.Icons,loc.Dark,state,confirmed,old,Request);
             view.Opacity=1;
         }
         if(moved) {
@@ -248,6 +209,8 @@ internal sealed class Bar : IDisposable
     }
     void Watch() {
         Bridge b=null;
+        ComposerLayout layout=null;
+        var languageRefresh=new System.Diagnostics.Stopwatch();
         E editor=null,header=null;
         string id=null,title=null,route=null;
         History snapshot=null;
@@ -277,6 +240,11 @@ internal sealed class Bar : IDisposable
                     if(other==hwnd || !Win.IsCodex(hwnd)){other=hwnd;continue;}
                     b=new Bridge(hwnd);editor=null;header=null;id=null;nativeOpen=false;
                     title=null;snapshot=null;isNew=false;
+                }
+                if(layout==null || languageRefresh.ElapsedMilliseconds>=1500){
+                    var language=TrayStrings.Read();
+                    if(layout?.Language!=language)OnUi(()=>layout=new ComposerLayout(language));
+                    languageRefresh.Restart();
                 }
                 if(request!=-2) {
                     if(editor==null || !isNew || id!=clickedEditor || hwnd!=displayedWindow || !b.IsNew(editor)){
@@ -339,7 +307,7 @@ internal sealed class Bar : IDisposable
                         lastLookup.Restart();
                     }
                 }
-                var location=Location.Read(b,editor);
+                var location=Location.Read(b,editor,layout);
                 if(location==null){OnUi(Hide);editor=null;continue;}
                 OnUi(()=>Render(hwnd,id,location,state,confirmed,isNew?null:snapshot));
             } catch(Exception ex) {
@@ -349,8 +317,10 @@ internal sealed class Bar : IDisposable
                     Hide();
                     if(request!=-2){
                         busy=false;
-                        var why=ex is InvalidOperationException ? ex.Message : "请确认还在新聊天页面，然后重试";
-                        tray.ShowBalloonTip(2800,"Codex 记忆开关",why,Forms.ToolTipIcon.Info);
+                        var language=layout?.Language??TrayStrings.Read();
+                        var why=language.Code=="zh-CN" && ex is InvalidOperationException ? ex.Message :
+                            ex is Bridge.DraftTooComplex ? language.Composer.BeforeTyping : language.Composer.CheckDraft;
+                        tray.ShowBalloonTip(2800,language.Title,why,Forms.ToolTipIcon.Info);
                     }
                 });
                 if(ex is COMException && (b==null || !b.Foreground)) b=null;

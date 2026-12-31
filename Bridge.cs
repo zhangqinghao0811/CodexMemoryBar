@@ -84,6 +84,9 @@ internal class MemoryDialog
 
 internal sealed class Bridge
 {
+    internal sealed class DraftTooComplex : InvalidOperationException {
+        internal DraftTooComplex():base("请在输入长文或富文本前设置记忆"){}
+    }
     public readonly IUIAutomation Ui = new CUIAutomation8();
     public readonly IntPtr H;
     public readonly E Root;
@@ -139,18 +142,24 @@ internal sealed class Bridge
     }
     public MemoryDialog Dialog() {
         var dlg=Root.FindFirst(TreeScope.TreeScope_Descendants,Ui.CreatePropertyCondition(30101,"dialog"));
-        if (dlg==null || !(dlg.CurrentName=="聊天记忆" || dlg.CurrentName=="Chat memories")) return null;
+        if(dlg==null)return null;
+        var candidates=NativeNames.Candidates(dlg.CurrentName).ToArray();
+        if(candidates.Length==0)return null;
         var list=dlg.FindAll(TreeScope.TreeScope_Descendants,Ui.CreatePropertyCondition(30003,50000));
-        var d=new MemoryDialog();
+        var buttons=new List<(E Element,string Name,bool Switch)>();
         for(int i=0;i<list.Length;i++){
             var b=list.GetElement(i);
-            if(b.CurrentAriaRole=="switch"){
-                if(b.CurrentName=="使用记忆" || b.CurrentName=="Use memories") d.Use=b;
-                if(b.CurrentName=="生成记忆" || b.CurrentName=="Generate memories") d.Generate=b;
-            }
-            if(b.CurrentName=="完成" || b.CurrentName=="Done")d.Done=b;
+            buttons.Add((b,b.CurrentName,b.CurrentAriaRole=="switch"));
         }
-        return d.Use!=null && d.Generate!=null && d.Done!=null ? d : null;
+        var switches=buttons.Where(x=>x.Switch).Select(x=>x.Name).ToArray();
+        var actions=buttons.Where(x=>!x.Switch).Select(x=>x.Name).ToArray();
+        var names=candidates.FirstOrDefault(n=>n.Matches(switches,actions));
+        if(names==null)return null;
+        return new MemoryDialog{
+            Use=buttons.Single(x=>x.Switch && x.Name==names.Use).Element,
+            Generate=buttons.Single(x=>x.Switch && x.Name==names.Generate).Element,
+            Done=buttons.Single(x=>!x.Switch && x.Name==names.Done).Element
+        };
     }
     static void Require(bool ok,string why="窗口或输入已变化，操作已停止") {
         if(!ok)throw new InvalidOperationException(why);
@@ -167,19 +176,22 @@ internal sealed class Bridge
     }
     E Choice(E editor) {
         if(editor.CurrentControlType!=50003 && editor.CurrentControlType!=50004)return null;
-        var names=Ui.CreateOrCondition(Ui.CreatePropertyCondition(30005,"记忆"),Ui.CreatePropertyCondition(30005,"Memories"));
-        var list=Root.FindAll(TreeScope.TreeScope_Descendants,Ui.CreateAndCondition(Ui.CreatePropertyCondition(30101,"option"),names));
+        var list=Root.FindAll(TreeScope.TreeScope_Descendants,Ui.CreatePropertyCondition(30101,"option"));
         var box=editor.CurrentBoundingRectangle;
+        E candidate=null;
         for(int i=0;i<list.Length;i++){
             var a=list.GetElement(i);
+            if(!NativeNames.MemoryOption(a.CurrentName))continue;
             var r=a.CurrentBoundingRectangle;
             if(a.CurrentIsEnabled==0 || a.CurrentIsOffscreen!=0 || r.left>=box.right || r.right<=box.left ||
                 Math.Min(Math.Abs(r.bottom-box.top),Math.Abs(r.top-box.bottom))>=400)continue;
-            if(a.CurrentHasKeyboardFocus!=0)return a;
-            if(editor.CurrentHasKeyboardFocus!=0 && list.Length==1 && Parent(a).FindAll(TreeScope.TreeScope_Descendants,
-                    Ui.CreatePropertyCondition(30101,"option")).Length==1)return a;
+            if(candidate!=null)return null;
+            candidate=a;
         }
-        return null;
+        if(candidate==null)return null;
+        if(candidate.CurrentHasKeyboardFocus!=0)return candidate;
+        return editor.CurrentHasKeyboardFocus!=0 && Parent(candidate).FindAll(TreeScope.TreeScope_Descendants,
+            Ui.CreatePropertyCondition(30101,"option")).Length==1 ? candidate : null;
     }
     const string Command="/memories";
     const string Changed="操作中检测到输入变化，请确认草稿";
@@ -228,7 +240,7 @@ internal sealed class Bridge
         Focus(original);
         string raw=Value(original).CurrentValue;
         var prefix=Empty(raw) ? "" : raw;
-        Require(prefix.Length<=40000 && !prefix.Contains("\ufffc"),"请在输入长文或富文本前设置记忆");
+        if(prefix.Length>40000 || prefix.Contains("\ufffc"))throw new DraftTooComplex();
         // Refuse to type a command if we can't hold a frame of this client.
         using var frame=QuietFrame.Show(H,bar);
         trace?.Invoke("frame ready");

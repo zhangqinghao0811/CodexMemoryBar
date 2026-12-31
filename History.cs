@@ -10,7 +10,8 @@ using System.Web.Script.Serialization;
 internal sealed class History
 {
     public bool? Use,Generate;
-    public string UseInfo="无法从本机记录确认是否使用记忆", GenerateInfo="无法从本机记录确认生成设置";
+    internal enum Source {Unknown,Native,Local,Injected}
+    internal Source UseInfo,GenerateInfo;
     public string ThreadId;
     internal bool Logged;
     const string Sqlite="winsqlite3.dll";
@@ -86,8 +87,8 @@ internal sealed class History
             }
             Use=Confirmed(0);
             Generate=Confirmed(1);
-            if(Use.HasValue)UseInfo="来自本次聊天的原生使用记忆设置";
-            if(Generate.HasValue)GenerateInfo="来自本次聊天的原生生成记忆设置";
+            if(Use.HasValue)UseInfo=Source.Native;
+            if(Generate.HasValue)GenerateInfo=Source.Native;
             Logged=Use.HasValue && Generate.HasValue;
         }catch(Exception){/* Log rotation or missing JSON support must not break the state fallback. */}
     }
@@ -137,11 +138,11 @@ internal sealed class History
             result.ReadFlags(home);
             if(!result.Generate.HasValue && (mode=="enabled" || mode=="disabled")) {
                 result.Generate=mode=="enabled";
-                result.GenerateInfo="来自本机保存的会话生成设置";
+                result.GenerateInfo=Source.Local;
             }
             if(!result.Use.HasValue){
                 result.Use=InitialContext(home,log,id);
-                if(result.Use==true)result.UseInfo="本次聊天开始时已载入记忆";
+                if(result.Use==true)result.UseInfo=Source.Injected;
             }
         } catch (Exception) { /* A missing or incompatible local store is not an OFF setting. */ }
         return result;

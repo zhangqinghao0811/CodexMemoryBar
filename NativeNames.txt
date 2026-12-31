@@ -1,0 +1,66 @@
+en|Use memories|Generate memories|Chat memories|Done|Memories|Change permissions|Add files and more|Add files and more
+am|ትውስታዎችን ተጠቀም|ማህደረ ትውስታዎችን ይመንጩ|የውይይት ትውስታዎች|ተከናውኗል|ማህደረ ትውስታዎች|ፈቃዶችን ይቀይሩ|ፋይሎችን እና ሌሎችን ለማከል|ፋይሎችን እና ሌሎችን ለማከል
+ar|استخدام الذاكرة|إنشاء الذاكرات|ذاكرة الدردشة|تم|الذاكرة|تغيير الأذونات|إضافة الملفات والمزيد|إضافة ملفات والمزيد
+bg-BG|Използване на памет|Създаване на спомени|Памет в чата|Готово|Спомени|Промяна на разрешенията|Добавяне на файлове и още|Добавяне на файлове и др.
+bn-BD|স্মৃতি ব্যবহার করুন|মেমোরি তৈরি করুন|চ্যাটের স্মৃতি|সম্পন্ন|মেমোরি|অনুমতি পরিবর্তন করুন|ফাইল ও আরও কিছু যোগ করুন|ফাইল ও আরও কিছু যোগ করুন
+bs-BA|Koristi sjećanja|Generiši uspomene|Sjećanja iz razgovora|Gotovo|Uspomene|Promijeni dozvole|Dodaj datoteke i još mnogo toga|Dodaj datoteke i još mnogo toga
+ca-ES|Utilitza Memòries|Genera memòries|Memòries de la conversa|Fet|Memòries|Canvia els permisos|Afegeix fitxers i més|Afegeix fitxers i més
+cs-CZ|Používat vzpomínky|Generovat záznamy v paměti|Vzpomínky v chatu|Hotovo|Záznamy v paměti|Změnit oprávnění|Přidat soubory a další|Přidat soubory a další
+da-DK|Brug hukommelse|Generér minder|Chathukommelser|Opgavehukommelser|Minder|Rediger tilladelser|Tilføj filer og mere|Tilføj filer og mere
+de-DE|Erinnerungen verwenden|Erinnerungen erstellen|Chat-Erinnerungen|Fertig|Erinnerungen|Berechtigungen ändern|Dateien und mehr hinzufügen|Dateien und mehr hinzufügen
+el-GR|Χρήση μνημών|Δημιουργία αναμνήσεων|Μνήμες συνομιλιών|Τέλος|Μνήμες|Αλλαγή δικαιωμάτων|Προσθήκη αρχείων και άλλων|Προσθήκη αρχείων και άλλων
+es-419|Usar memorias|Generar memorias|Memorias del chat|Listo|Memorias|Cambiar permisos|Agregar archivos y más|Agregar archivos y más
+es-ES|Usar memorias|Generar memorias|Memorias del chat|Aceptar|Memorias|Cambiar permisos|Añadir archivos y más|Añadir archivos y más
+et-EE|Kasuta mälusid|Loo mälusid|Vestluse mälud|Valmis|Mälud|Muuda õigusi|Lisa faile ja muud|Lisa faile ja muud
+fa|استفاده از حافظه‌ها|تولید حافظه‌ها|حافظه‌های چت|انجام شد|حافظه‌ها|تغییر مجوزها|افزودن فایل‌ها و موارد دیگر|افزودن فایل و موارد دیگر
+fi-FI|Käytä muistoja|Tallenna muistiin|Keskustelumuistot|Valmis|Muisti|Muuta käyttöoikeuksia|Lisää tiedostoja ja muuta|Lisää tiedostoja ja muuta
+fr-CA|Utiliser les mémoires|Générer des mémoires|Mémoires de clavardage|Terminé|Mémoires|Modifier les autorisations|Ajouter des fichiers et plus encore|Ajouter des fichiers et plus encore
+fr-FR|Utiliser la mémoire|Générer des mémoires|Mémoires du chat|Terminé|Mémoires|Modifier les autorisations|Ajouter des fichiers et plus encore|Ajouter des fichiers et plus encore
+gu-IN|યાદોનો ઉપયોગ કરો|મેમરી જનરેટ કરો|ચૅટની યાદો|થઈ ગયું|મેમરી|પરવાનગીઓ બદલો|ફાઇલો અને વધુ ઉમેરો|ફાઇલો અને વધુ ઉમેરો
+hi-IN|मेमोरीज़ का उपयोग करें|यादें बनाएं|चैट मेमोरीज़|हो गया|यादें|अनुमतियाँ बदलें|फ़ाइलें और अन्य चीज़ें जोड़ें|फ़ाइलें और अन्य चीज़ें जोड़ें
+hi-Latn|Use memories|Generate memories|Chat memories|Done|Memories|Permissions badlein|Files aur aur bhi jodein|Files aur aur bhi jodein
+hr-HR|Upotrijebi memorije|Stvori memorije|Memorije razgovora|Gotovo|Memorije|Promijeni dopuštenja|Dodajte datoteke i drugo|Dodajte datoteke i drugo
+hu-HU|Emlékek használata|Emlékek létrehozása|Csevegési emlékek|Kész|Emlékek|Jogosultságok módosítása|Fájlok és egyéb hozzáadása|Fájlok és egyéb hozzáadása
+hy-AM|Օգտագործել հիշողությունները|Ստեղծել հիշողություններ|Զրույցի հիշողություններ|Արված է|Հիշողություններ|Փոխել թույլտվությունները|Ավելացնել ֆայլեր և ավելին|Ավելացնել ֆայլեր և ավելին
+id-ID|Gunakan memori|Buat memori|Memori obrolan|Selesai|Memori|Ubah izin|Tambahkan file dan lainnya|Tambahkan file dan lainnya
+is-IS|Nota minni|Búa til minningar|Spjallminningar|Lokið|Minningar|Breyta heimildum|Bæta við skrám og fleira|Bæta við skrám og fleira
+it-IT|Usa memorie|Genera memorie|Memorie della chat|Fine|Memorie|Modifica autorizzazioni|Aggiungi file e altro|Aggiungi file e altro
+ja-JP|メモリを使用|メモリを生成|チャットのメモリ|完了|メモリ|権限を変更|ファイルなどを追加|ファイルなどを追加
+ka-GE|მეხსიერების ჩანაწერების გამოყენება|მეხსიერებების გენერირება|ჩატის მეხსიერების ჩანაწერები|მზადაა|მეხსიერებები|ნებართვების შეცვლა|ფაილების დამატება და სხვა|ფაილების დამატება და სხვა
+kk|Жад деректерін пайдалану|Жадтар генерациялау|Чаттың жад деректері|Дайын|Жадтар|Рұқсаттарды өзгерту|Файлдар мен басқаны қосу|Файлдар мен т.б. қосу
+kn-IN|ಮೆಮೊರಿಗಳನ್ನು ಬಳಸಿ|ನೆನಪುಗಳನ್ನು ರಚಿಸಿ|ಚಾಟ್‌ ಮೆಮೊರಿಗಳು|ಮುಗಿದಿದೆ|ನೆನಪುಗಳು|ಅನುಮತಿಗಳನ್ನು ಬದಲಾಯಿಸಿ|ಫೈಲ್‌ಗಳು ಮತ್ತು ಇನ್ನಷ್ಟು ಸೇರಿಸಿ|ಫೈಲ್‌ಗಳು ಮತ್ತು ಇನ್ನಷ್ಟು ಸೇರಿಸಿ
+ko-KR|메모리 사용|메모리 생성|채팅 메모리|완료|메모리|권한 변경|파일 등 추가|파일 등 추가
+lt|Naudoti prisiminimus|Kurti prisiminimus|Pokalbių prisiminimai|Atlikta|Atmintis|Keisti leidimus|Pridėti failų ir daugiau|Pridėti failų ir daugiau
+lv-LV|Izmantot atmiņas|Atmiņu ģenerēšana|Tērzēšanas atmiņas|Pabeigts|Atmiņas|Mainīt atļaujas|Pievienot failus un vēl|Pievienot failus un vēl
+mk-MK|Користи мемории|Генерирај мемории|Мемории на разговорот|Готово|Мемории|Промени ги дозволите|Додај датотеки и повеќе|Додај датотеки и повеќе
+ml|മെമ്മറികൾ ഉപയോഗിക്കുക|ഓർമ്മകൾ സൃഷ്ടിക്കുക|ചാറ്റ് മെമ്മറികൾ|പൂർത്തിയായി|ഓർമ്മകൾ|അനുമതികൾ മാറ്റുക|ഫയലുകളും മറ്റും ചേർക്കുക|ഫയലുകളും മറ്റും ചേർക്കുക
+mn|Санах ой ашиглах|Санамж үүсгэх|Чатын санах ой|Болсон|Санах ой|Зөвшөөрөл өөрчлөх|Файл болон бусад зүйлийг нэмэх|Файл болон бусад зүйлийг нэмэх
+mr-IN|मेमरीजचा वापर करा|स्मृती जनरेट करा|चॅट मेमरीज|पूर्ण|स्मृती|परवानग्या बदला|फाइल्स आणि बरेच काही जोडा|फाइल्स जोडा आणि बरेच काही
+ms-MY|Gunakan memori|Jana memori|Memori sembang|Selesai|Memori|Ubah kebenaran|Tambah fail dan banyak lagi|Tambah fail dan banyak lagi
+my-MM|မှတ်ဉာဏ်များကို အသုံးပြုရန်|မှတ်ဉာဏ်များ ဖန်တီးရန်|Chat မှတ်ဉာဏ်များ|ပြီးပါပြီ|အမှတ်တရများ|ခွင့်ပြုချက်များ ပြောင်းလဲရန်|ဖိုင်များနှင့် အခြားအရာများကို ထည့်ပါ|ဖိုင်များနှင့် အခြားအရာများ ထည့်ပါ
+nb-NO|Bruk minner|Generer minner|Chatminner|Ferdig|Minner|Endre tillatelser|Legg til filer og mer|Legg til filer og mer
+nl-NL|Geheugen gebruiken|Herinneringen genereren|Chatgeheugen|Klaar|Herinneringen|Machtigingen wijzigen|Bestanden en meer toevoegen|Bestanden en meer toevoegen
+pa|ਯਾਦਾਂ ਵਰਤੋ|ਯਾਦਾਂ ਬਣਾਓ|ਚੈਟ ਯਾਦਾਂ|ਹੋ ਗਿਆ|ਯਾਦਾਂ|ਇਜਾਜ਼ਤਾਂ ਬਦਲੋ|ਫ਼ਾਈਲਾਂ ਅਤੇ ਹੋਰ ਸ਼ਾਮਲ ਕਰੋ|ਫ਼ਾਈਲਾਂ ਅਤੇ ਹੋਰ ਸ਼ਾਮਲ ਕਰੋ
+pl-PL|Używaj pamięci|Generuj pamięci|Pamięci czatu|Gotowe|Pamięci|Zmień uprawnienia|Dodaj pliki i nie tylko|Dodaj pliki i nie tylko
+pt-BR|Usar memórias|Gerar memórias|Memórias do chat|Concluído|Memórias|Alterar permissões|Adicionar arquivos e mais|Adicionar arquivos e mais
+pt-PT|Usar memórias|Gerar memórias|Memórias do chat|Concluído|Memórias|Alterar permissões|Adicionar ficheiros e mais|Adicionar ficheiros e mais
+ro-RO|Folosește memorii|Generare memorii|Memorii de conversație|Finalizat|Memorii|Schimbă permisiunile|Adaugă fișiere și altele|Adaugă fișiere și altele
+ru-RU|Использовать память|Создавать воспоминания|Память чатов|Готово|Память|Изменить разрешения|Добавить файлы и другое|Добавить файлы и многое другое
+sk-SK|Používať pamäte|Generovať pamäte|Pamäte četu|Hotovo|Pamäte|Zmeniť oprávnenia|Pridať súbory a ďalší obsah|Pridať súbory a ďalší obsah
+sl-SI|Uporabi spomine|Ustvarjaj spomine|Spomini klepeta|Končano|Spomini|Spremeni dovoljenja|Dodaj datoteke in več|Dodaj datoteke in več
+so-SO|Isticmaal xusuusta|Soo saar xusuuso|Xusuusta wada-sheekeysiga|La dhameeyay|Xusuuso|Beddel oggolaanshaha|Ku dar faylal iyo wax kale|Ku dar faylal iyo wax kale
+sq-AL|Përdor memoriet|Krijo memorie|Memoriet e bisedës|U krye|Memorie|Ndrysho lejet|Shto skedarë dhe më shumë|Shto skedarë dhe më shumë
+sr-RS|Користи меморије|Генериши меморије|Меморије ћаскања|Готово|Меморије|Промени дозволе|Додај датотеке и друго|Додај датотеке и друго
+sv-SE|Använd minnen|Generera minnen|Chattminnen|Klar|Minnen|Ändra behörigheter|Lägg till filer med mera|Lägg till filer med mera
+sw-TZ|Tumia kumbukumbu|Tayarisha kumbukumbu|Kumbukumbu za gumzo|Imekamilika|Kumbukumbu|Badilisha ruhusa|Ongeza faili na zaidi|Ongeza faili na mengineyo
+ta-IN|நினைவுகளைப் பயன்படுத்தவும்|நினைவுகளை உருவாக்கவும்|அரட்டை நினைவகங்கள்|முடிந்தது|நினைவுகள்|அனுமதிகளை மாற்றுக|கோப்புகள் மற்றும் பலவற்றைச் சேர்க்கும்|கோப்புகளையும் மேலும் பலவற்றையும் சேர்க்கும்
+te-IN|జ్ఞాపకాలను ఉపయోగించండి|మెమరీలను సృష్టించండి|చాట్ జ్ఞాపకాలు|పూర్తయింది|మెమరీలు|అనుమతులను మార్చండి|ఫైళ్లు ఇంకా ఇతర అంశాలను జోడించు|ఫైళ్లను మరియు మరిన్నింటిని జోడించు
+th-TH|ใช้ความจำ|สร้างหน่วยความจำ|ความจำในแชต|เสร็จสิ้น|หน่วยความจำ|เปลี่ยนสิทธิ์|เพิ่มไฟล์และอื่นๆ|เพิ่มไฟล์และอื่นๆ
+tl|Gamitin ang mga memory|Bumuo ng mga alaala|Mga memory ng chat|Tapos na|Mga Alaala|Baguhin ang mga pahintulot|I-add ang mga file at higit pa|I-add ang mga file at iba pa
+tr-TR|Bellekleri kullan|Anılar oluştur|Sohbet bellekleri|Bitti|Anılar|İzinleri değiştir|Dosyaları ve daha fazlasını ekle|Dosyaları ve daha fazlasını ekle
+uk-UA|Використовувати записи пам’яті|Генерувати спогади|Записи пам’яті чату|Готово|Спогади|Змінити дозволи|Додати файли й інше|Додати файли та інше
+ur|میموریز استعمال کریں|یادیں بنائیں|چیٹ میموریز|مکمل|یادیں|اجازتیں تبدیل کریں|فائلیں اور مزید شامل کریں|فائلیں اور مزید شامل کریں
+vi-VN|Sử dụng bộ nhớ|Tạo ký ức|Bộ nhớ trò chuyện|Xong|Kỷ niệm|Thay đổi quyền|Thêm tệp và nội dung khác|Thêm tệp và nội dung khác
+zh-CN|使用记忆|生成记忆|聊天记忆|完成|记忆|更改权限|添加文件等内容|添加文件等内容
+zh-HK|使用記憶|生成記憶|對話記憶|完成|記憶|變更權限|加入檔案及更多內容|加入檔案及更多內容
+zh-TW|使用記憶|產生記憶|對話記憶|完成|記憶|變更權限|新增檔案和更多內容|新增檔案和更多內容

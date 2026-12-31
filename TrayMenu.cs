@@ -29,6 +29,7 @@ internal sealed class TrayMenu : Window
         "M8.8,3.5 H5 Q2.5,3.5 2.5,6 V14 Q2.5,16.5 5,16.5 H15 Q17.5,16.5 17.5,14 V10.8 M9.2,11.1 L17.2,3.1 M11.8,3.1 H17.2 V8.5",
         "M10,2.5 V9.2 M5.45,4.9 A7,7 0 1 0 14.55,4.9"
     };
+    internal static Geometry IconGeometry(int index)=>Geometry.Parse(Icons[index]);
     internal TrayMenu(TrayLook theme,TrayStrings language,Pair? defaults,bool? follow,Func<int,bool,bool> save,Action quit)
     {
         look=theme;strings=language;
@@ -38,8 +39,7 @@ internal sealed class TrayMenu : Window
         AllowsTransparency=true;ShowInTaskbar=false;Topmost=true;
         Background=Brushes.Transparent;
         SizeToContent=SizeToContent.WidthAndHeight;
-        FontFamily=new FontFamily(language.Code=="zh-CN"?"Microsoft YaHei UI":
-            language.Code.StartsWith("zh-")?"Microsoft JhengHei UI":"Segoe UI Variable Text, Global User Interface");
+        FontFamily=new FontFamily(language.FontName);
         FontSize=look.Size;
         UseLayoutRounding=true;
         TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
@@ -103,7 +103,7 @@ internal sealed class TrayMenu : Window
         bool isSwitch=btn is ToggleButton;
         grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(isSwitch?46:0)});
         root.Child=grid;
-        var path=new System.Windows.Shapes.Path{Data=Geometry.Parse(Icons[n]),Stroke=Ink(look.Dim),
+        var path=new System.Windows.Shapes.Path{Data=IconGeometry(n),Stroke=Ink(look.Dim),
             StrokeThickness=1.55,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
             StrokeLineJoin=PenLineJoin.Round,Width=20,Height=20,VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Left};
         grid.Children.Add(path);
